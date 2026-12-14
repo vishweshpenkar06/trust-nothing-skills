@@ -10,6 +10,7 @@ from check_scope import (  # noqa: E402,F401  # type: ignore[import-not-found]
     is_high_risk,
     parse_diff_paths,
     parse_scope_file,
+    repo_relative,
 )
 
 
@@ -145,6 +146,13 @@ class ParseDiffTests(unittest.TestCase):
             " x",
         ]) + "\n"
         self.assertEqual(parse_diff_paths(text), ["src/a.py"])
+
+
+    def test_repo_relative_meta_files(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(repo_relative(f"{d}/scope.txt", d), "scope.txt")
+            self.assertIsNone(repo_relative("/etc/hosts", d))
 
 
 if __name__ == "__main__":

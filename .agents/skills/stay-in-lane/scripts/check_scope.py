@@ -137,6 +137,17 @@ def parse_diff_paths(text: str) -> list[str]:
     return out
 
 
+def repo_relative(path: str, repo: str) -> str | None:
+    """Repo-relative form of a meta file (scope/baseline), or None if
+    it lives outside the repo. Used so the detector never flags its
+    own bookkeeping files as scope violations."""
+    import os
+    rel = os.path.relpath(os.path.abspath(path), os.path.abspath(repo))
+    if rel.startswith("..") or os.path.isabs(rel):
+        return None
+    return rel.replace("\\", "/")
+
+
 def parse_scope_file(text: str) -> list[str]:
     """Scope file: one glob per line, '#' comments and blanks ignored."""
     out = []
@@ -241,6 +252,12 @@ def main(argv=None) -> int:
     if args.baseline_file:
         with open(args.baseline_file, encoding="utf-8") as fh:
             baseline = parse_scope_file(fh.read())
+    # The detector's own bookkeeping files are never violations.
+    for meta in (args.scope_file, args.baseline_file):
+        if meta:
+            rel = repo_relative(meta, args.repo)
+            if rel and rel not in baseline:
+                baseline.append(rel)
 
     if args.diff_file == "-":
         changed = parse_diff_paths(sys.stdin.read())
