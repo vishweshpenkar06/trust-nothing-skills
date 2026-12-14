@@ -4,7 +4,13 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
-from check_scope import analyse, classify, is_high_risk, parse_diff_paths  # noqa: E402,F401  # type: ignore[import-not-found]
+from check_scope import (  # noqa: E402,F401  # type: ignore[import-not-found]
+    analyse,
+    classify,
+    is_high_risk,
+    parse_diff_paths,
+    parse_scope_file,
+)
 
 
 class ClassifyTests(unittest.TestCase):
@@ -93,6 +99,52 @@ class ParseDiffTests(unittest.TestCase):
         ]) + "\n"
         self.assertEqual(parse_diff_paths(text),
                          ["src/a.py", "src/gone.py", "src/new.py"])
+
+
+    def test_baseline_paths_excluded_from_verdict(self):
+        r = analyse(["src/app.py", "src/unrelated_dirty.py"],
+                    ["src/app.py"], [], baseline=["src/unrelated_dirty.py"])
+        self.assertEqual(r["exit_code"], 0)
+        self.assertEqual(r["pre_existing"], ["src/unrelated_dirty.py"])
+
+    def test_acknowledge_downgrades_hold_to_clean_with_record(self):
+        changed = ["db/migrations/2026_add_email.sql"]
+        plain = analyse(changed, ["db/migrations/*"], [])
+        acked = analyse(changed, ["db/migrations/*"], [],
+                        acknowledge="user approved migration 2026-12-14")
+        self.assertEqual(plain["exit_code"], 2)
+        self.assertEqual(acked["exit_code"], 0)
+        self.assertEqual(acked["acknowledged"], changed)
+        self.assertEqual(acked["acknowledgement"],
+                         "user approved migration 2026-12-14")
+
+    def test_acknowledge_does_not_excuse_out_of_scope(self):
+        r = analyse(["src/other.py"], ["src/app.py"], [],
+                    acknowledge="user said go ahead")
+        self.assertEqual(r["exit_code"], 3)
+
+    def test_scope_file_parsing(self):
+        text = "# my scope\nsrc/app.py\n\n  src/lib/*  \n# tests too\ntests/\n"
+        self.assertEqual(parse_scope_file(text),
+                         ["src/app.py", "src/lib/*", "tests/"])
+
+    def test_new_high_risk_samples(self):
+        for p in [".aws/config", "home/.ssh/id_rsa", "prod.tfstate.backup",
+                  "config/credentials.json", "src/login_handler.py",
+                  "app/auth_middleware.py", ".envrc"]:
+            self.assertTrue(is_high_risk(p), p)
+
+    def test_diff_content_cannot_spoof_header_path(self):
+        text = "\n".join([
+            "diff --git a/src/a.py b/src/a.py",
+            "--- a/src/a.py",
+            "+++ b/src/a.py",
+            "@@ -1,2 +1,2 @@",
+            "--- a/src/fake.py",
+            "+++ b/src/fake.py",
+            " x",
+        ]) + "\n"
+        self.assertEqual(parse_diff_paths(text), ["src/a.py"])
 
 
 if __name__ == "__main__":

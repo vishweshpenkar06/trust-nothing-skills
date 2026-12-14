@@ -4,6 +4,23 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## stay-in-lane — [1.1.0]
+
+### Added
+- Untracked new files included in git mode (were invisible to `git diff`)
+- `--baseline-file` (exclude pre-existing dirty-tree changes),
+  `--acknowledge` (record named HOLD approval; downgrades HOLD to
+  acknowledged exit 0, never excuses out-of-scope), `--scope-file`,
+  `--no-untracked`
+- Wider high-risk patterns: `.aws/`, `.ssh/`, `credentials.json`,
+  tfstate, `*auth*`/`*login*`/`*oauth*`/`*middleware*`, `.envrc`
+- `scripts/demo.py` 4-scenario newcomer demo; dirty-tree baseline rule,
+  sub-agent scope-passing, and user-pressure widening procedure in SKILL.md
+- Header-spoof resistance in diff parsing (content `---` lines ignored)
+
+### Fixed
+- Renames/deletions in `--diff-file` mode could double-count paths
+
 ## stay-in-lane — [1.0.0]
 
 ### Added

@@ -11,7 +11,7 @@ your own diff, get a verdict with an exit code, paste it in the summary.
 | Skill | What it stops | Status |
 |---|---|---|
 | [`dont-touch-the-tests`](.agents/skills/dont-touch-the-tests/SKILL.md) | Agents weakening/deleting/skipping tests to turn CI green | ✅ v1.3 — detector (27 tests, 6 languages) + demo + 8 evals + examples + CI guide |
-| [`stay-in-lane`](.agents/skills/stay-in-lane/SKILL.md) | Drive-by refactors & silent scope creep; HOLD guard for DB/auth/secrets/CI | ✅ v1.0 — classifier (13 tests) + HOLD templates + 5 evals |
+| [`stay-in-lane`](.agents/skills/stay-in-lane/SKILL.md) | Drive-by refactors & silent scope creep; HOLD guard for DB/auth/secrets/CI | ✅ v1.1 — classifier (19 tests) + demo + HOLD templates + 8 evals |
 | `show-your-work` · `delete-first` · `reuse-or-reason` · `replace-dont-patch` | Fake-done claims, bloat, duplication, shim-hoarding | 🚧 planned |
 | `session-forensics` · `memory-quarantine` · `vet-the-skill` · `prove-the-numbers` | Transcript waste, memory poisoning, malicious skills, untraceable numbers | 🚧 planned |
 
@@ -78,7 +78,10 @@ python3 .agents/skills/dont-touch-the-tests/scripts/check_test_diff.py --repo . 
 ```bash
 python3 .agents/skills/stay-in-lane/scripts/check_scope.py --repo . \
   --allow "lib/refunds/service.ts" --allow "lib/refunds/service.test.ts"
-python3 .agents/skills/stay-in-lane/tests/test_check_scope.py   # 13 tests
+python3 .agents/skills/stay-in-lane/tests/test_check_scope.py   # 19 tests
+python3 .agents/skills/stay-in-lane/scripts/demo.py             # live demo: exit 0/3/2/0
+# Dirty tree? --baseline-file excludes pre-existing changes.
+# HOLD approved? --acknowledge "user approved migration (date)" records it.
 ```
 
 ## Install

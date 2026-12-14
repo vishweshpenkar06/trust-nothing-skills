@@ -14,7 +14,7 @@ compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: verification
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Stay in Lane
@@ -49,6 +49,17 @@ HOLD:  <high-risk paths this task could reach — see list below; none expected>
 - Vague scope ("clean up the codebase") must be narrowed first: propose
   the exact file list and get a yes. An unbounded task is not a licence
   for an unbounded diff.
+- **Dirty-tree baseline:** if the working tree was already dirty when
+  you started (`git status --porcelain` non-empty), snapshot those
+  paths into a baseline file *before* your first edit:
+  `git status --porcelain | awk '{print $2}' > .scope-baseline.txt`
+  (or note them in your declaration). Pass it to the detector with
+  `--baseline-file` so other people's in-progress work is never
+  blamed on you — and never "helpfully" reverted by you either.
+- **Delegating to sub-agents?** Paste the SCOPE/OUT/HOLD declaration
+  verbatim into each sub-agent's instructions. A sub-agent with a
+  vaguer brief than yours will drift in ways you then own. One lane
+  per agent; parallel agents get non-overlapping scopes in writing.
 
 ## Lane rules
 
@@ -127,12 +138,26 @@ DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode \
   -name check_scope.py 2>/dev/null | head -1)"
 python3 "$DETECTOR" --repo . --allow "lib/refunds/service.ts" \
   --allow "lib/refunds/service.test.ts"
+# Bigger scopes: one glob per line in a file (# comments allowed)
+python3 "$DETECTOR" --repo . --scope-file scope.txt
+# Dirty tree at start? Exclude pre-existing changes:
+python3 "$DETECTOR" --repo . --allow "src/**" --baseline-file .scope-baseline.txt
+# HOLD path approved by name? Record it (keeps the finding on record):
+python3 "$DETECTOR" --repo . --allow "db/migrations/*" \
+  --acknowledge "user approved migration, 2026-12-14"
 ```
 
-Exit codes: `0` = every touched file in scope · `2` = only HOLD-list
-(high-risk) files touched beyond scope-baseline — approval must be
-named in your summary · `3` = files touched **outside** declared
-scope. Paste the output in your summary.
+Untracked new files are included automatically (`git diff` alone
+would miss them — a classic scope leak). Try
+`python3 <skill-dir>/scripts/demo.py` to watch exit `0`/`2`/`3`
+scenarios run in a throwaway repo.
+
+Exit codes: `0` = every touched file in scope (or HOLD paths carried
+with a recorded acknowledgement) · `2` = HOLD-list files touched
+without acknowledgement — approval must be named in your summary ·
+`3` = files touched **outside** declared scope. Paste the detector
+output in your summary. `--acknowledge` never excuses out-of-scope
+files; it only records approval for high-risk ones.
 
 **On exit 3:** revert the out-of-scope edits (`git diff -- <file>`,
 review, then `git checkout -- <file>` for files you edited this
@@ -153,6 +178,22 @@ Detector: check_scope.py → exit <0|2|3>
 Intentional consequence edits: <caller/type/fixture files beyond named target, and why mechanical>
 Not checked / risk: <one line>
 ```
+
+## When the user pushes you out of lane
+
+*"Just refactor the whole thing while you're at it"*, *"fix that other
+bug too, quickly"* — widen-the-lane requests are legitimate only when
+made explicitly:
+
+1. Name the conflict in one line: *"That's outside the declared lane
+   (`<file>`) — widening scope to include it?"*
+2. If they confirm: re-declare SCOPE out loud (add the file), then
+   edit. The declaration is what makes it intentional instead of drift.
+3. If it's a HOLD path, the HOLD procedure still applies — a lane
+   widening is not a HOLD approval. Path must be named.
+4. Never accept a retroactive *"I meant to include that"* for edits
+   already made without asking. Revert, declare, redo — the sequence
+   is the skill.
 
 ## Rationalizations — and why each is scope creep
 

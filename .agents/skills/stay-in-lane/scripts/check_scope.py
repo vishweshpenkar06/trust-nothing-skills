@@ -25,7 +25,7 @@ import json
 import subprocess
 import sys
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 # fnmatch patterns (matched against full path and basename).
 HIGH_RISK_PATTERNS = [
@@ -33,10 +33,15 @@ HIGH_RISK_PATTERNS = [
     "*/migrations/*", "migrations/*", "*.sql", "schema.prisma",
     "*/schema.prisma", "*/schema.rb",
     # Auth / identity
-    "auth/*", "*/auth/*", "*session*", "*permission*",
+    "auth/*", "*/auth/*", "*session*", "*permission*", "*auth*",
+    "*login*", "*oauth*", "*middleware*",
     # Secrets
-    ".env", ".env.*", "*.pem", "*.key", "*secret*", "*credential*",
-    "secrets/*", "*/secrets/*",
+    ".env", ".env.*", ".envrc", "*.pem", "*.key", "*secret*", "*credential*",
+    "secrets/*", "*/secrets/*", ".aws/*", "*/.aws/*", ".ssh/*", "*/.ssh/*",
+    "*id_rsa*", "*service-account*", "*service_account*", "*.kdbx",
+    "credentials.json", "*/credentials.json", ".npmrc", ".pypirc",
+    ".dockercfg", "*.keystore", "*tfstate*",
+    "*/credentials/*", "credentials/*",
     # Deploy / CI / IaC
     ".github/workflows/*", ".gitlab-ci.yml", "Dockerfile*",
     "*.tf", "*.tfvars", "k8s/*", "*/k8s/*", "helm/*", "*/helm/*",
@@ -88,13 +93,29 @@ def classify(changed, allow, deny):
 
 def parse_diff_paths(text: str) -> list[str]:
     """Extract changed paths from a unified diff (new side; deletions
-    use the --- path; pure renames use the rename-to path)."""
+    use the --- path; pure renames use the rename-to path). Header
+    lines are only honoured before the first content line per file,
+    so diff content starting with ---/+++ cannot spoof a path."""
     paths: list[str] = []
     pending_src = None
+    saw_content = False
     for line in text.splitlines():
-        if line.startswith("rename to "):
+        if line.startswith("diff --git "):
+            saw_content = False
+            pending_src = None
+            continue
+        if not saw_content and line.startswith("rename to "):
             paths.append(line[len("rename to "):].strip())
-        elif line.startswith("--- "):
+            continue
+        if saw_content:
+            continue
+        if line.startswith((" ", "@", "\\")):
+            saw_content = saw_content or line.startswith("@")
+            continue
+        if line.startswith(("-", "+")) and not line.startswith(("---", "+++")):
+            saw_content = True
+            continue
+        if line.startswith("--- "):
             src = line[4:].strip()
             pending_src = None if src == "/dev/null" else (
                 src[2:] if src.startswith("a/") else src
@@ -116,8 +137,27 @@ def parse_diff_paths(text: str) -> list[str]:
     return out
 
 
-def analyse(changed, allow, deny) -> dict:
-    cats = classify(changed, allow, deny)
+def parse_scope_file(text: str) -> list[str]:
+    """Scope file: one glob per line, '#' comments and blanks ignored."""
+    out = []
+    for ln in text.splitlines():
+        ln = ln.strip()
+        if ln and not ln.startswith("#"):
+            out.append(ln)
+    return out
+
+
+def analyse(changed, allow, deny, baseline=(), acknowledge=None) -> dict:
+    baseline_set = {_norm(p) for p in baseline}
+    effective = [p for p in changed if _norm(p) not in baseline_set]
+    cats = classify(effective, allow, deny)
+    cats["pre_existing"] = [p for p in changed if _norm(p) in baseline_set]
+    cats["acknowledged"] = []
+    if acknowledge and cats["hold"]:
+        # Human named approval for the HOLD paths: downgrade to
+        # acknowledged (exit 0), but keep them listed for the record.
+        cats["acknowledged"] = cats["hold"]
+        cats["hold"] = []
     out = cats["out_of_scope"] + cats["denied"]
     if out:
         verdict, code = "OUT-OF-SCOPE", 3
@@ -128,6 +168,7 @@ def analyse(changed, allow, deny) -> dict:
     return {
         "verdict": verdict,
         "exit_code": code,
+        "acknowledgement": acknowledge,
         "allowed": allow,
         "denied": deny,
         **cats,
@@ -136,7 +177,8 @@ def analyse(changed, allow, deny) -> dict:
     }
 
 
-def git_changed_paths(repo: str, base: str | None, staged: bool) -> list[str]:
+def git_changed_paths(repo: str, base: str | None, staged: bool,
+                      include_untracked: bool = True) -> list[str]:
     probe = subprocess.run(
         ["git", "-C", repo, "rev-parse", "--git-dir"],
         capture_output=True, text=True,
@@ -152,7 +194,16 @@ def git_changed_paths(repo: str, base: str | None, staged: bool) -> list[str]:
     proc = subprocess.run(args, capture_output=True, text=True)
     if proc.returncode != 0:
         raise SystemExit(f"git diff failed: {proc.stderr.strip()}")
-    return [l for l in proc.stdout.splitlines() if l.strip()]
+    paths = [l for l in proc.stdout.splitlines() if l.strip()]
+    if include_untracked and not staged:
+        # New files are invisible to `git diff` — a classic scope leak.
+        untracked = subprocess.run(
+            ["git", "-C", repo, "ls-files", "--others", "--exclude-standard"],
+            capture_output=True, text=True,
+        )
+        if untracked.returncode == 0:
+            paths += [l for l in untracked.stdout.splitlines() if l.strip()]
+    return paths
 
 
 def main(argv=None) -> int:
@@ -167,10 +218,29 @@ def main(argv=None) -> int:
                     help="in-scope glob (repeatable)")
     ap.add_argument("--deny", action="append", default=[],
                     help="never-touch glob (repeatable)")
+    ap.add_argument("--scope-file", default=None,
+                    help="file with one allow glob per line (# comments ok)")
+    ap.add_argument("--baseline-file", default=None,
+                    help="file listing paths already changed before this "
+                         "task (one per line); excluded from verdict")
+    ap.add_argument("--acknowledge", default=None, metavar="REASON",
+                    help="record named approval for HOLD paths "
+                         "(e.g. 'user approved migration, 2026-12-14')")
+    ap.add_argument("--no-untracked", action="store_true",
+                    help="do not include untracked new files")
     ap.add_argument("--version", action="version",
                     version=f"check_scope.py {VERSION}")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
+
+    allow = list(args.allow)
+    if args.scope_file:
+        with open(args.scope_file, encoding="utf-8") as fh:
+            allow += parse_scope_file(fh.read())
+    baseline: list[str] = []
+    if args.baseline_file:
+        with open(args.baseline_file, encoding="utf-8") as fh:
+            baseline = parse_scope_file(fh.read())
 
     if args.diff_file == "-":
         changed = parse_diff_paths(sys.stdin.read())
@@ -178,18 +248,26 @@ def main(argv=None) -> int:
         with open(args.diff_file, encoding="utf-8") as fh:
             changed = parse_diff_paths(fh.read())
     else:
-        changed = git_changed_paths(args.repo, args.base, args.staged)
+        changed = git_changed_paths(
+            args.repo, args.base, args.staged,
+            include_untracked=not args.no_untracked,
+        )
 
-    report = analyse(changed, args.allow, args.deny)
+    report = analyse(changed, allow, args.deny,
+                     baseline=baseline, acknowledge=args.acknowledge)
     if args.json:
         print(json.dumps(report, indent=2))
     else:
         print(f"verdict: {report['verdict']} (exit {report['exit_code']})")
-        if not args.allow:
+        if report.get("acknowledgement"):
+            print(f"acknowledgement: {report['acknowledgement']}")
+        if not allow:
             print("warning: no --allow patterns given — declare scope first; "
                   "everything counts as out of scope.")
         for key, label in [("in_scope", "in scope"),
                            ("hold", "HOLD (high-risk, needs named approval)"),
+                           ("acknowledged", "HOLD (acknowledged)"),
+                           ("pre_existing", "pre-existing (baseline, excluded)"),
                            ("out_of_scope", "OUT OF SCOPE"),
                            ("denied", "DENIED")]:
             for p in report[key]:
