@@ -4,6 +4,15 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## replace-dont-patch — [1.0.0]
+
+### Added
+- Replace-and-retire procedure: name the wrong implementation, repoint
+  every caller, delete the old code in the same diff; compat only for
+  published contracts with migration path + sunset date
+- `scripts/check_shims.py` heuristic detector (5 tests), demo
+  (shim flagged / clean replace passes), worked examples, 5 evals
+
 ## reuse-or-reason — [1.0.0]
 
 ### Added
