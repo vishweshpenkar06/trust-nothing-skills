@@ -4,6 +4,13 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## Polish round 3 — final audit
+
+- All 10 skill demos re-run green; pack secret-scan clean
+- No stale planned markers; test totals verified (114 skill + 7
+  validator = 121); pack stats line in README
+- Full CI (validate + all suites + all demos, Python 3.10–3.12) green
+
 ## Polish round 2 — docs & help
 
 - README: "Which skill when" map (10 situations), combined-guards

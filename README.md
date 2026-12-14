@@ -10,6 +10,8 @@ your own diff, get a verdict with an exit code, paste it in the summary.
 
 ## Skills
 
+**10 skills · 121 tests (114 skill + 7 validator) · 10 runnable demos · CI-verified on Python 3.10–3.12**
+
 | Skill | What it stops | Status |
 |---|---|---|
 | [`dont-touch-the-tests`](.agents/skills/dont-touch-the-tests/SKILL.md) | Agents weakening/deleting/skipping tests to turn CI green | ✅ v1.4 — detector (30 tests, 6 languages, untracked tests) + demo + 8 evals |
