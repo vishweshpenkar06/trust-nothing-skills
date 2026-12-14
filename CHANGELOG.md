@@ -4,6 +4,16 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## prove-the-numbers — [1.0.0]
+
+### Added
+- Number-provenance skill: every figure traces to a saved read-only
+  query; join fan-out, denominator, NULL and staleness checks;
+  source-vs-target reconciliation before cutover
+- `scripts/prove_numbers.py`: SQL gate (mutating/multi-statement blocked,
+  literal-aware) + sqlite reconciler (row counts, numeric sums, null
+  counts, columns); 10 unit tests; demo; checklist; 5 evals
+
 ## vet-the-skill — [1.0.0]
 
 ### Added
