@@ -4,6 +4,17 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## vet-the-skill — [1.0.0]
+
+### Added
+- Pre-install supply-chain auditor: capability manifest + static scan
+  (pipe-to-shell, reverse shells, credential reads, dynamic eval,
+   prompt injection, exfiltration; network/subprocess/blob warns) with
+  PASS/WARN/FAIL file:line verdicts; 7 unit tests + demo
+- Threat catalogue incl. honest limits and self-scan behaviour
+  (pattern strings in the scanner/fixtures flag as data — reviewed in
+  context, never auto-excluded); 5 eval scenarios
+
 ## replace-dont-patch — [1.0.0]
 
 ### Added
