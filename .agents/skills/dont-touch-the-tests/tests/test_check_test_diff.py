@@ -296,5 +296,23 @@ class DetectorTests(unittest.TestCase):
         self.assertEqual(r["exit_code"], 2)
 
 
+    def test_renamed_out_of_tests_is_violation(self):
+        text = ("diff --git a/tests/test_x.py b/src/x.py\n"
+                "similarity index 100%\nrename from tests/test_x.py\n"
+                "rename to src/x.py\n")
+        r = analyse_diff(text)
+        self.assertEqual(r["exit_code"], 3)
+        self.assertTrue(any(f["kind"] == "renamed-out-of-tests" for f in r["findings"]))
+
+    def test_negation_added_is_review(self):
+        r = analyse_diff(diff(
+            "tests/test_x.py",
+            ["    assert total() == 110"],
+            ["    assert total() != 110"],
+        ))
+        self.assertEqual(r["exit_code"], 2)
+        self.assertTrue(any(f["kind"] == "negation-added" for f in r["findings"]))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

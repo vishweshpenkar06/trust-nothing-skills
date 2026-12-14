@@ -53,5 +53,12 @@ class ShimTests(unittest.TestCase):
         self.assertEqual(r["exit_code"], 0)
 
 
+    def test_old_implementation_kept_flagged(self):
+        r = analyse_diff(diff(
+            added=["    # old implementation kept for adapter v1"],
+            removed=["    return x"]))
+        self.assertEqual(r["exit_code"], 2)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

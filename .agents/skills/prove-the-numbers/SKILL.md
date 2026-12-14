@@ -14,7 +14,7 @@ compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: verification
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Prove the Numbers

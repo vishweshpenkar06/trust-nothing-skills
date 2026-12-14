@@ -61,5 +61,17 @@ class NewDefTests(unittest.TestCase):
         self.assertEqual(r["exit_code"], 0)
 
 
+    def test_same_file_duplicate_flagged(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "src").mkdir()
+            (root / "src" / "m.py").write_text(
+                "def thing():\n    pass\n\ndef thing():\n    pass\n")
+            text = diff_with("src/m.py", ["def thing():", "    pass"])
+            r = analyse(text, root)
+            self.assertTrue(any(f["kind"] == "same-file-duplicate"
+                                for f in r["findings"]))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

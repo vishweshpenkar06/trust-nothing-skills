@@ -65,5 +65,24 @@ class ForensicsTests(unittest.TestCase):
         self.assertEqual(r["verdict"], "EMPTY-TRANSCRIPT")
 
 
+    def test_nonconsecutive_repeats_flagged(self):
+        ev = []
+        for i in range(6):
+            ev.append({"type": "tool_use", "name": "Bash",
+                       "input": {"command": "check-status"}})
+            ev.append({"type": "tool_use", "name": "Read",
+                       "input": {"file_path": f"f{i}.py"}})
+        r = analyse_lines(lines(*ev))
+        self.assertEqual(r["exit_code"], 2)
+        self.assertTrue(r["repeated_commands"])
+
+    def test_total_tokens_preferred_not_summed(self):
+        r = analyse_lines(lines(
+            {"usage": {"input_tokens": 100, "output_tokens": 50,
+                       "total_tokens": 150}},
+        ))
+        self.assertEqual(r["tokens_recorded"], 150)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

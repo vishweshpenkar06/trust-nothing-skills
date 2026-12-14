@@ -18,7 +18,7 @@ import re
 import subprocess
 import sys
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 SHIM_RES = [
     re.compile(r"backwards?\s+compat", re.I),
@@ -29,6 +29,9 @@ SHIM_RES = [
     re.compile(r"fallback (for|to support|path)", re.I),
     re.compile(r"old (behaviour|behavior) (for|kept|preserved)", re.I),
     re.compile(r"deprecated.{0,60}(keep|retain|still support)", re.I),
+    re.compile(r"old (implementation|code) (kept|retained|remains|stays)", re.I),
+    re.compile(r"temporary (workaround|hack) for (old|legacy)", re.I),
+    re.compile(r"\badapter\b.{0,30}\b(legacy|old|v1)\b", re.I),
 ]
 
 

@@ -16,7 +16,7 @@ compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: simplification
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Replace, Don't Patch

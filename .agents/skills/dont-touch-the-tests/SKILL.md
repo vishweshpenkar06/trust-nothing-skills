@@ -14,7 +14,7 @@ compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: verification
-  version: 1.4.0
+  version: 1.5.0
 ---
 
 # Don't Touch the Tests

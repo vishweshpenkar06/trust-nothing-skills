@@ -21,7 +21,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 DEF_RES = [
     re.compile(r"^\s*(?:async\s+)?def\s+(\w+)\s*\("),
     re.compile(r"^\s*class\s+(\w+)"),
@@ -83,6 +83,17 @@ def find_existing_defs(root: Path, name: str, exclude: set[str]) -> list[str]:
     return hits
 
 
+def _count_defs_in_file(p: Path, name: str) -> int:
+    try:
+        text = p.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return 0
+    pat = re.compile(
+        rf"(?:def|class|function|func)\s+{re.escape(name)}\b"
+        rf"|(?:const|let|var)\s+{re.escape(name)}\s*=")
+    return len(pat.findall(text))
+
+
 def analyse(diff_text: str, root: Path) -> dict:
     defs = extract_added_defs(diff_text)
     changed = set(changed_paths(diff_text))
@@ -97,6 +108,15 @@ def analyse(diff_text: str, root: Path) -> dict:
                 "name": name,
                 "detail": f"new `{name}` collides with existing "
                           f"definition(s): {', '.join(hits[:5])}"})
+        # Same-file duplication: excluded from repo scan above, so
+        # check changed files for a second definition of the new name.
+        for rel in sorted(changed):
+            if _count_defs_in_file(root / rel, name) >= 2:
+                findings.append({
+                    "kind": "same-file-duplicate", "severity": "suspicious",
+                    "name": name,
+                    "detail": f"`{name}` now defined multiple times in {rel}"})
+                break
     code = 2 if findings else 0
     return {"verdict": "DUPLICATE-CANDIDATES" if findings else "NO-COLLISIONS",
             "exit_code": code, "new_definitions": defs,

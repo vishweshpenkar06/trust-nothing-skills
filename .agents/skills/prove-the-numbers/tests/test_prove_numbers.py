@@ -76,5 +76,10 @@ class ReconcileTests(unittest.TestCase):
             self.assertEqual(r["exit_code"], 2)
 
 
+    def test_select_into_blocked(self):
+        r = gate_sql("SELECT * INTO backup FROM orders")
+        self.assertEqual(r["exit_code"], 3)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

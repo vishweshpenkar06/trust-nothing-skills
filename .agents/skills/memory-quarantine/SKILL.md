@@ -15,7 +15,7 @@ compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: security
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Memory Quarantine

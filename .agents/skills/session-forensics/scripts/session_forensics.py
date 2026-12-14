@@ -18,7 +18,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 CLAIM_RE = re.compile(r"all tests pass|\bdone\b|\bfixed\b|\bverified\b", re.I)
 TOKEN_KEYS = ("input_tokens", "output_tokens", "cache_read_input_tokens",
               "cache_creation_input_tokens", "total_tokens", "tokens")
@@ -32,6 +32,15 @@ def _walk(obj, events):
     elif isinstance(obj, list):
         for v in obj:
             _walk(v, events)
+
+
+def _tokens_in(d: dict) -> int:
+    """Token sum preferring an explicit total over split fields."""
+    total = d.get("total_tokens")
+    if isinstance(total, (int, float)):
+        return int(total)
+    return sum(int(d[k]) for k in TOKEN_KEYS
+               if k != "total_tokens" and isinstance(d.get(k), (int, float)))
 
 
 def analyse_events(parsed: list) -> dict:
@@ -57,19 +66,13 @@ def analyse_events(parsed: list) -> dict:
         if node.get("is_error") is True or node.get("type") == "error":
             errors += 1
         if id(node) not in seen_usage:
-            for k in TOKEN_KEYS:
-                v = node.get(k)
-                if isinstance(v, (int, float)):
-                    tokens += int(v)
+            tokens += _tokens_in(node)
         # usage sub-objects (deduplicated: the walk also visits the
         # usage dict itself as a node, which would double-count)
         usage = node.get("usage")
         if isinstance(usage, dict) and id(usage) not in seen_usage:
             seen_usage.add(id(usage))
-            for k in TOKEN_KEYS:
-                v = usage.get(k)
-                if isinstance(v, (int, float)):
-                    tokens += int(v)
+            tokens += _tokens_in(usage)
         # shell commands
         for key in ("command", "cmd", "script"):
             v = node.get(key)
@@ -100,6 +103,14 @@ def analyse_events(parsed: list) -> dict:
     repeated_reads = [
         {"path": p, "reads": n} for p, n in reads.most_common(10) if n >= 3
     ]
+    # Total repeats (consecutive or interleaved with other actions):
+    # a command run 5+ times in one session is worth a human look
+    # whether or not the repeats were back-to-back.
+    repeated_commands = [
+        {"command": c[:160], "count": n}
+        for c, n in Counter(commands).most_common(10)
+        if n >= 5
+    ]
     return {
         "events": len(flat),
         "tool_calls": dict(tools),
@@ -109,6 +120,7 @@ def analyse_events(parsed: list) -> dict:
         "tokens_recorded": tokens,
         "claim_phrases": claims,
         "loops": loops,
+        "repeated_commands": repeated_commands,
         "repeated_reads": repeated_reads,
     }
 
@@ -135,7 +147,8 @@ def analyse_lines(lines) -> dict:
                       "does not record this format"}]
         return report
     report["verdict"] = ("LOOP-DETECTED" if report["loops"] or
-                         report["repeated_reads"] else "NO-LOOPS")
+                         report["repeated_reads"] or
+                         report.get("repeated_commands") else "NO-LOOPS")
     report["exit_code"] = 2 if report["verdict"] == "LOOP-DETECTED" else 0
     report["findings"] = []
     return report

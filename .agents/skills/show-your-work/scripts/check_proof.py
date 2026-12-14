@@ -21,7 +21,7 @@ import re
 import subprocess
 import sys
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 CLAIM_RE = re.compile(
     r"\b(done|fixed|verified|complete|completed|all tests pass|"
@@ -99,11 +99,16 @@ def analyse_report(text: str, changed_files=None, strict: bool = False) -> dict:
                 f"claims all-pass but report itself says {m.group(1)} failed")
 
     if changed_files:
-        # Substring match (not just token regex) so extensionless files
-        # like Dockerfile/Makefile can be reported too.
-        missing = [p for p in changed_files
-                   if p not in text
-                   and p.rsplit("/", 1)[-1] not in text]
+        # Basename match with word boundaries (so "a.py" is not counted
+        # as reported merely because "data.py" appears), which also
+        # covers extensionless files like Dockerfile/Makefile.
+        def _mentioned(p: str) -> bool:
+            if p in text:
+                return True
+            base = p.rsplit("/", 1)[-1]
+            return re.search(rf"(?<![\w.-]){re.escape(base)}(?![\w.-])",
+                             text) is not None
+        missing = [p for p in changed_files if not _mentioned(p)]
         for p in missing:
             add("files-not-reported", "violation",
                 f"changed file not mentioned in report: {p}")

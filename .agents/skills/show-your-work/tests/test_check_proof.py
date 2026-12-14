@@ -120,5 +120,12 @@ Not checked: everything else.
         self.assertEqual(strict["exit_code"], 3)
 
 
+    def test_basename_substring_does_not_count_as_reported(self):
+        # report mentions data.py; changed file is a.py — must NOT pass
+        text = GOOD.replace("src/pricing.py", "src/data.py")
+        r = analyse_report(text, changed_files=["src/a.py"])
+        self.assertEqual(r["exit_code"], 3)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

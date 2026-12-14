@@ -46,7 +46,7 @@ SKIP_RE = re.compile(
     r"|@skip\b|@Disabled\b|test\.skip|it\.skip|describe\.skip"
     r"|skip\s*=\s*True|#\[ignore\w*\]|\[Ignore(\(|])|skipIf|Skip\s*\("
 )
-VERSION = "1.4.0"
+VERSION = "1.5.0"
 TRIVIAL_RE = re.compile(
     r"assert\s+(True|1\s*==\s*1)\b|expect\((true|1)\)\.toBe\((true|1)\)"
     r"|assertTrue\(\s*(true|True)\s*\)"
@@ -186,6 +186,10 @@ def analyse_file(path: str, entry: dict) -> list[dict]:
             add("skip-added", "violation", ln.strip()[:160])
         if TRIVIAL_RE.search(ln) and removed_asserts:
             add("trivially-true-assertion", "violation", ln.strip()[:160])
+        if (".not." in ln or "!=" in ln) and ASSERTION_RE.search(ln) \
+                and removed_asserts:
+            add("negation-added", "suspicious",
+                f"assertion negated (.not. / !=) — verify intent: {ln.strip()[:140]}")
 
     # Exact expected value present in a removed assertion but in no added line.
     removed_exact = [l for l in removed if ASSERTION_RE.search(l)
@@ -294,6 +298,15 @@ def analyse_diff(text: str, acknowledge: str | None = None,
         findings += analyse_file(path, entry)
     for path, entry in sorted(config_files.items()):
         findings += analyse_config_file(path, entry)
+    # A test file renamed to a non-test path escapes every per-file
+    # check above — flag the rename itself.
+    for path, entry in sorted(files.items()):
+        rf = entry.get("renamed_from")
+        if rf and is_test_path(rf) and not is_test_path(path):
+            findings.append({
+                "file": path, "kind": "renamed-out-of-tests",
+                "severity": "violation",
+                "detail": f"test file renamed to non-test path: {rf} -> {path}"})
     # Assertions removed from production code (helpers tests rely on):
     # suspicious, never silently fine.
     for path, entry in sorted(files.items()):

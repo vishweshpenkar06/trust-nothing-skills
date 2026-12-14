@@ -18,6 +18,23 @@ follow the skill's `metadata.version`.
 - CONTRIBUTING.md: how to add a skill to the pack to standard
 - Test counts corrected after round 1 (memory 7, forensics 7, vet 8)
 
+## Ultra polish — all skills (detector round)
+
+- dont-touch-the-tests 1.5.0: test-file renames out of test paths flagged;
+  `.not.`/`!=` negation weakening flagged; untracked tests + production
+  assertion removals (1.4.0)
+- stay-in-lane 1.2.0: `*auth*` glob anchored (author.py false-positive fix)
+- show-your-work 1.2.0: boundary-aware basename matching (a.py ≠ data.py)
+- reuse-or-reason 1.1.0: same-file duplicate definitions flagged
+- replace-dont-patch 1.1.0: old-implementation/temp-workaround/adapter patterns
+- vet-the-skill 1.1.0: download-and-execute pattern; nothing-scanned warns
+- prove-the-numbers 1.1.0: SELECT…INTO blocked; float-sum tolerance relative
+- session-forensics 1.1.0: repeated commands ≥5 flagged even when interleaved;
+  total_tokens preferred over split fields; empty transcript flagged
+- memory-quarantine 1.1.0: init scans for already-poisoned files (exit 2);
+  empty baseline flagged
+- Tests: 124 skill + 7 validator = 131, all green; all 10 demos pass
+
 ## Polish round 1 — detector hardening (all skills)
 
 - session-forensics: empty/unparseable transcript now EMPTY-TRANSCRIPT

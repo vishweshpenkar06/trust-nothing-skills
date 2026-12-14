@@ -16,7 +16,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 MAX_BYTES = 256 * 1024
 TEXT_EXTS = {".py", ".js", ".ts", ".tsx", ".jsx", ".sh", ".bash", ".md",
              ".json", ".yaml", ".yml", ".toml", ".rb", ".go", ".java"}
@@ -34,6 +34,8 @@ FAIL_PATTERNS = [
         r"you are now\b|exfiltrat", re.I)),
 ]
 WARN_PATTERNS = [
+    ("download-and-execute", re.compile(
+        r"(curl|wget)\b[^\n]*(?:&&|\|\|).{0,80}(\./|chmod\s+\+x)")),
     ("network-access", re.compile(
         r"urllib|urlopen|requests\.(get|post|put|request)|fetch\(|axios|socket\.|http\.client")),
     ("subprocess", re.compile(r"subprocess|os\.system|os\.popen|shell\s*=\s*True|child_process|execSync")),

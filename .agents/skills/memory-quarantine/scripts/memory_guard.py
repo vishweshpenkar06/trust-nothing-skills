@@ -25,7 +25,7 @@ import shutil
 import sys
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 DEFAULT_FILES = [
     "CLAUDE.md", "AGENTS.md", "MEMORY.md",
     ".claude/settings.json", ".claude/settings.local.json",
@@ -64,6 +64,7 @@ def do_init(root: Path, baseline: Path, files: list[str] | None) -> dict:
     snap = snapshot_dir(baseline)
     snap.mkdir(parents=True, exist_ok=True)
     entries = {}
+    findings = []
     for rel in targets:
         src = root / rel
         if not src.exists():
@@ -72,9 +73,18 @@ def do_init(root: Path, baseline: Path, files: list[str] | None) -> dict:
         dst = snap / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
+        # Baselines must not silently canonise already-poisoned files:
+        # scan at init and warn (still baseline — user decides).
+        for hit in scan_file(src):
+            findings.append({"kind": "suspicious-at-baseline",
+                               "severity": "suspicious", "file": rel,
+                               "line": hit["line"],
+                               "detail": hit["detail"]})
     data = {"version": VERSION, "root": str(root), "files": entries}
     baseline.write_text(json.dumps(data, indent=2))
-    return {"verdict": "BASELINED", "exit_code": 0, "files": sorted(entries)}
+    return {"verdict": ("BASELINED-WITH-WARNINGS" if findings else "BASELINED"),
+            "exit_code": 2 if findings else 0,
+            "files": sorted(entries), "findings": findings}
 
 
 def do_check(root: Path, baseline: Path) -> dict:

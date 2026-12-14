@@ -22,7 +22,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 MUTATING = {
     "insert", "update", "delete", "drop", "alter", "create", "replace",
     "vacuum", "attach", "detach", "pragma", "truncate", "grant",
@@ -47,6 +47,10 @@ def gate_sql(sql: str) -> dict:
         findings.append({
             "kind": "multiple-statements", "severity": "violation",
             "detail": f"expected exactly 1 statement, found {len(stmts)}"})
+    if re.search(r"\bSELECT\b[^;]*\bINTO\b", cleaned, re.I):
+        findings.append({
+            "kind": "select-into", "severity": "violation",
+            "detail": "SELECT ... INTO creates/populates a table — mutating"})
     words = {w.lower() for w in re.findall(r"[A-Za-z_]+", cleaned)}
     bad = sorted(words & MUTATING)
     if bad:
@@ -101,7 +105,7 @@ def reconcile(db_a: str, db_b: str, table: str) -> dict:
         diffs.append(f"row_count {pa['row_count']} vs {pb['row_count']}")
     for col, s in pa["numeric_sums"].items():
         other = pb["numeric_sums"].get(col)
-        if other is not None and abs(s - other) > 1e-9:
+        if other is not None and abs(s - other) > max(1e-6, abs(s) * 1e-9, abs(other) * 1e-9):
             diffs.append(f"sum({col}) {s} vs {other}")
     for col, n in pa["null_counts"].items():
         if pb["null_counts"].get(col) != n:
