@@ -24,7 +24,9 @@ from pathlib import Path
 
 VERSION = "1.0.0"
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
-REF_RE = re.compile(r"\b(?:scripts|references|evals|tests)/[\w./-]+")
+REF_RE = re.compile(
+    r"\b(?:scripts|references|evals|tests)/[\w./-]+\.(?:py|md|sh|json|ya?ml|txt)"
+)
 
 
 def parse_frontmatter(text: str) -> dict[str, str]:

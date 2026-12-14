@@ -57,5 +57,12 @@ class ValidatorTests(unittest.TestCase):
         self.assertEqual(fm["description"], "Line one line two")
 
 
+    def test_prose_slashes_are_not_refs(self):
+        with tempfile.TemporaryDirectory() as td:
+            md = make_skill(Path(td),
+                            body="Excluding bots/tests/nulls from denominators.")
+            self.assertEqual(validate_skill(md, Path(td)), [])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

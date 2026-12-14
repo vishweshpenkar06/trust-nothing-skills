@@ -66,7 +66,8 @@ filters: <date range, status values, tenant — the denominator>
    Receipt: counts before vs after join; if `SUM` changed across the
    join, explain why with rowcounts.
 2. **Denominator drift:** "conversion 12%" of *what* — all signups?
-   excluding bots/tests/nulls? The filter set is part of the claim;
+   excluding bots, test accounts, or null rows? The filter set is
+   part of the claim;
    print it next to the number.
 3. **NULL invisibility:** aggregates silently skip NULLs. Report
    `COUNT(*)` vs `COUNT(col)` and null-row counts beside any mean/sum
