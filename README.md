@@ -17,12 +17,56 @@ your own diff, get a verdict with an exit code, paste it in the summary.
 | [`show-your-work`](.agents/skills/show-your-work/SKILL.md) | Fake-done claims unsupported by evidence | ✅ v1.1 — report linter (13 tests, --strict) + demo + proof template + 5 evals |
 | [`delete-first`](.agents/skills/delete-first/SKILL.md) | Bloat: additions where deletion/reuse suffices | ✅ v1.0 — net-line detector (8 tests) + deletion ladder + 5 evals |
 | [`reuse-or-reason`](.agents/skills/reuse-or-reason/SKILL.md) | Reinvented helpers/components instead of existing ones | ✅ v1.0 — new-def detector (5 tests) + justification rule + 5 evals |
-| [`memory-quarantine`](.agents/skills/memory-quarantine/SKILL.md) | Poisoned agent memory/config steering future sessions | ✅ v1.0 — baseline/drift guard (6 tests) + tiers + demo |
-| [`session-forensics`](.agents/skills/session-forensics/SKILL.md) | Invisible session loops, token burn & unsupported claims | ✅ v1.0 — transcript analyser (6 tests) + report guide + 4 evals |
+| [`memory-quarantine`](.agents/skills/memory-quarantine/SKILL.md) | Poisoned agent memory/config steering future sessions | ✅ v1.0 — baseline/drift guard (7 tests) + tiers + demo |
+| [`session-forensics`](.agents/skills/session-forensics/SKILL.md) | Invisible session loops, token burn & unsupported claims | ✅ v1.0 — transcript analyser (7 tests) + report guide + 4 evals |
 | [`prove-the-numbers`](.agents/skills/prove-the-numbers/SKILL.md) | Untraceable/wrong aggregates & unreconciled data moves | ✅ v1.0 — SQL gate + reconciler (10 tests) + checklist + 5 evals |
-| [`vet-the-skill`](.agents/skills/vet-the-skill/SKILL.md) | Malicious/unvetted third-party skills & scripts | ✅ v1.0 — static scanner (7 tests) + threat catalogue + 5 evals |
+| [`vet-the-skill`](.agents/skills/vet-the-skill/SKILL.md) | Malicious/unvetted third-party skills & scripts | ✅ v1.0 — static scanner (8 tests) + threat catalogue + 5 evals |
 | [`replace-dont-patch`](.agents/skills/replace-dont-patch/SKILL.md) | Shims/fallbacks built around wrong code instead of replacing it | ✅ v1.0 — shim-pattern detector (5 tests) + sunset rule + 5 evals |
 | `vet-the-skill` · `prove-the-numbers` rows are shipped above | Script-lite tier | ✅ |
+
+## Which skill when? (30-second map)
+
+| Situation | Skill |
+|---|---|
+| Agent edited tests to go green | `dont-touch-the-tests` |
+| Agent changed files nobody asked for | `stay-in-lane` |
+| "Done!" with no proof shown | `show-your-work` |
+| Diff only grows; bloat | `delete-first` |
+| New helper duplicates an existing one | `reuse-or-reason` |
+| Shim/fallback built around wrong code | `replace-dont-patch` |
+| About to install/run a third-party skill | `vet-the-skill` |
+| A total/percentage looks off | `prove-the-numbers` |
+| Session was slow/expensive/loopy | `session-forensics` |
+| Agent acts on instructions you never wrote | `memory-quarantine` |
+
+## All guards in one task (combined summary tail)
+
+```text
+Scope: declared src/cart.ts only · touched src/cart.ts ✓ check_scope.py exit 0
+Tests: baseline 1 failed (pre-existing) → after 0 failed ✓ check_test_diff.py exit 0 (tests untouched)
+Proof: pytest -q → 47 passed (pasted) · claim table DONE/DONE ✓ check_proof.py exit 0
+Reuse: no new definitions — existing formatPrice reused ✓ check_new_defs.py exit 0
+Net: +6 −1 (fix mode) · Not checked: full e2e suite, mobile Safari
+```
+
+Individual skills trigger on their own; this is what a summary looks
+like when all of them fired. None renames another's verdict — each
+detector answers its own question, exit codes are per-skill.
+
+## Troubleshooting (pack-wide)
+
+- **"Detector not found"** — you are in your project, not the skill
+  folder. Resolve with `find -L .agents .opencode .claude ~/.agents
+  ~/.config/opencode -name '<script>'` once per session.
+- **Exit 2 everywhere?** Exit 2 means *review*, not failure: touched
+  test/scope/proof areas with no violation pattern. Read findings.
+- **False positive?** Each skill documents its limits
+  (`references/` per skill) and an acknowledgement path
+  (`--acknowledge "evidence, ticket"`). Use it — recorded beats hidden.
+- **Skill doesn't trigger?** Paste the 3-line always-on snippet
+  (`dont-touch-the-tests/references/always-on-snippet.md` pattern)
+  into your project's `AGENTS.md`, and restart the agent after any
+  install (skills load at startup).
 
 ## Hero: dont-touch-the-tests
 

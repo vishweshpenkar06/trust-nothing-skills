@@ -4,6 +4,13 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## Polish round 2 — docs & help
+
+- README: "Which skill when" map (10 situations), combined-guards
+  summary example, pack-wide troubleshooting
+- CONTRIBUTING.md: how to add a skill to the pack to standard
+- Test counts corrected after round 1 (memory 7, forensics 7, vet 8)
+
 ## Polish round 1 — detector hardening (all skills)
 
 - session-forensics: empty/unparseable transcript now EMPTY-TRANSCRIPT
