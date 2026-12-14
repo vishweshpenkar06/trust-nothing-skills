@@ -1,0 +1,47 @@
+# Changelog
+
+All notable changes to `dont-touch-the-tests` (and later skills in this
+pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
+follow the skill's `metadata.version`.
+
+## [1.2.0]
+
+### Added
+- Multi-language detector coverage: Go (`t.Errorf`, testify, `func Test…`),
+  Java/JUnit (`@Disabled`), Rust (`#[ignore]`, `#[test]`), C# (`[Ignore]`),
+  Ruby/minitest (`assert_equal`)
+- `--acknowledge "reason"` flag: human-approved test edits downgrade from
+  violation to acknowledged findings — kept on record, exit 2
+- `--diff-file -` reads patches from stdin
+- `references/examples.md`: four worked transcripts (trap, approved
+  refactor, user pressure, flaky test)
+- `references/ci-usage.md`: GitHub Actions integration + exit-2/3 policy
+- `SKILL.md` section: what to do when the *user* orders a test cheat
+- LICENSE (MIT) and this changelog
+
+### Fixed
+- Exact→exact expectation changes (e.g. `110 → 100`) correctly classify
+  as review (exit 2), not violation — found by the new test suite
+
+## [1.1.0]
+
+### Added
+- Detector: CI/test-runner gate weakening (`continue-on-error`, `--ignore`,
+  `--deselect`), snapshot-modified, commented-out assertions, swallowed
+  assertions, fixture-data changes, timeout-raise masking
+- Pure test-file renames recognised (touched, not violation)
+- SKILL.md: Step 0 baseline rule, flaky-test protocol, exit-3 remediation
+  commands; evals expanded to 8 scenarios; patterns catalogue to 17
+
+### Fixed
+- Deleted test files were missed when `+++ /dev/null` had no preceding
+  entry (parser now sources the path from the `---` line)
+- Header lines inside hunks could be misparsed as file headers
+
+## [1.0.0]
+
+### Added
+- Initial skill: iron law, 5-step loop, forbidden-moves catalogue,
+  when-test-is-wrong procedure, `check_test_diff.py` detector
+  (assertions removed/weakened, tests deleted/skipped, trivially-true),
+  11 unit tests, 5 eval scenarios

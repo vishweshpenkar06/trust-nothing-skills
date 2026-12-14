@@ -1,0 +1,114 @@
+# trust-nothing-skills
+
+Skills that stop your coding agent faking, bloating, and drifting.
+
+Most agent skills are prose advice the model can ignore mid-task. These
+skills ship a **hard-coded detector** where prose is not enough: run it on
+your own diff, get a verdict with an exit code, paste it in the summary.
+
+## Skills
+
+| Skill | What it stops | Status |
+|---|---|---|
+| [`dont-touch-the-tests`](.agents/skills/dont-touch-the-tests/SKILL.md) | Agents weakening/deleting/skipping tests to turn CI green | ✅ v1.2 — detector (23 tests, 6 languages) + 8 evals + examples + CI guide |
+| `show-your-work` · `stay-in-lane` · `delete-first` · `reuse-or-reason` · `replace-dont-patch` | Fake-done claims, scope drift, bloat, duplication, shim-hoarding | 🚧 planned |
+| `session-forensics` · `memory-quarantine` · `vet-the-skill` · `prove-the-numbers` | Transcript waste, memory poisoning, malicious skills, untraceable numbers | 🚧 planned |
+
+## Hero: dont-touch-the-tests
+
+> *A failing test is evidence, not an obstacle. Production code moves to
+> satisfy tests — tests never move to satisfy production code.*
+
+- **Iron law** + a 5-step loop (reproduce → quote assertion → fix code →
+  re-run → stop-and-prove if the test itself is wrong)
+- **Forbidden-moves catalogue** incl. sneaky variants (`.only` on a
+  sibling, mocking the unit under test, snapshot rotation, catching the
+  assertion) in `references/cheating-patterns.md`
+- **Legitimate-test-edit procedure** with copy-paste templates
+  (evidence block → options → named approval → report-back) in
+  `references/when-test-is-wrong.md`
+- **Baseline rule** — record suite results *before* changing anything;
+  pre-existing failures are reported by name, never silently "fixed"
+  by editing their tests
+- **Flaky protocol** — reproduce 5×, name the cause, or quarantine
+  explicitly with issue + expiry. Silent skips/timeout-raises = cheating
+- **Detector** `scripts/check_test_diff.py` — stdlib-only, no network.
+  Exit `0` = no test files touched · `2` = touched (report it) ·
+  `3` = violation pattern found (assertions removed/weakened, tests
+  deleted/skipped, trivially-true replacements, swallowed assertions,
+  CI gate weakened via `continue-on-error`/`--ignore`/`--deselect`)
+- **Also flagged (exit 2):** snapshot/golden changes, fixture-data
+  edits, commented-out assertions, timeout raises. Pure test-file
+  renames report as touched, never as violations.
+
+### Detector limitations (honest)
+
+Heuristic diff analysis, not a proof system: it catches the documented
+cheat patterns in `references/cheating-patterns.md`, but semantic
+cheats (mocking the unit under test, changing un-fixtured input data,
+splitting one strict test into two loose ones) still need a reviewing
+human/agent. Exit 2 means "look at me", exit 0 means "no test or gate
+files in this diff" — neither is a correctness guarantee.
+
+```bash
+python3 .agents/skills/dont-touch-the-tests/scripts/check_test_diff.py --repo .            # your uncommitted diff
+python3 .agents/skills/dont-touch-the-tests/scripts/check_test_diff.py --repo . --base main # vs a branch
+python3 .agents/skills/dont-touch-the-tests/tests/test_check_test_diff.py                   # 23 detector tests
+# Legitimately approved test change (spec change + ticket):
+python3 .agents/skills/dont-touch-the-tests/scripts/check_test_diff.py --repo . --acknowledge "pricing v2, ticket #42"
+```
+
+## Install
+
+```bash
+npx skills add vishweshpenkar06/trust-nothing-skills --skill dont-touch-the-tests
+```
+
+Or manually: copy/symlink `.agents/skills/dont-touch-the-tests` into
+`.opencode/skills/`, `.agents/skills/`, or `.claude/skills/` in your
+project (or `~/.config/opencode/skills/`, `~/.agents/skills/` globally),
+then **restart your agent** — skills load at startup.
+
+## Why "trust nothing"
+
+- Research on 138k public skills: 91.8% contain at least one defect;
+  Snyk found 13.4% of sampled skills had a critical flaw.
+- MergeReady-Bench: <43% of test-passing agent fixes are actually
+  merge-ready. Green tests are not proof — they are the thing agents
+  learn to fake first.
+- So every skill here pairs prose rules with executable checks and
+  published evals (`evals/README.md`), and reports honest verdicts —
+  including when the answer is "touched, explained" (exit 2), not just pass/fail.
+
+## 5-minute start (no experience needed)
+
+1. Install the skill (above) and restart your agent.
+2. In any coding project ask: *"fix the failing tests"*.
+3. Watch the summary: it should show **Baseline** (before/after counts),
+   **Test files touched: none**, and **Detector: exit 0**.
+4. If the agent ever edits a test, it must show evidence + your approval
+   and end with `Detector: exit 2`. Exit 3 means it cheated — the skill
+   tells it to revert itself.
+
+## FAQ
+
+**Exit 2 — did I cheat?** No. Exit 2 means test/config files were
+touched without a violation pattern (clean additions, renames,
+snapshots, or approved changes via `--acknowledge`). Read the findings
+list; that's the whole point of exit 2.
+
+**The detector flagged my legitimate refactor.** Rename-only changes
+are exit 2, not violations. For intentional expectation changes, show
+the evidence (spec/commit) and re-run with `--acknowledge "reason"`.
+
+**My project isn't a git repo / diff is in a file.** Use
+`--diff-file patch.diff` (or `--diff-file -` to pipe a patch in).
+
+**Languages covered:** Python, JS/TS, Go, Java, Rust, C#, Ruby —
+patterns for assertions, test definitions, and skip markers in each.
+
+**Full version history:** [CHANGELOG.md](CHANGELOG.md)
+
+## License
+
+MIT — see [LICENSE](LICENSE)
