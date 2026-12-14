@@ -4,7 +4,19 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
-## [1.3.0]
+## stay-in-lane — [1.0.0]
+
+### Added
+- Scope-guard skill: mandatory SCOPE/OUT/HOLD declaration before editing,
+  negative constraints as acceptance criteria, HOLD list (DB migrations,
+  auth, secrets, CI/deploy, lockfiles, money) requiring path-named approval
+- `scripts/check_scope.py` classifier: exit 0 in-scope / 2 HOLD-review /
+  3 out-of-scope; fnmatch allow/deny globs, built-in high-risk patterns,
+  `--diff-file`/stdin support; 13 unit tests
+- `references/hold-list.md` (templates), `references/examples.md`
+  (4 worked scenarios), `evals/README.md` (5 pressure scenarios)
+
+## dont-touch-the-tests — [1.3.0]
 
 ### Added
 - Detector: commented-out test definitions, `pytest.skip()` calls,
@@ -39,7 +51,7 @@ follow the skill's `metadata.version`.
 - Exact→exact expectation changes (e.g. `110 → 100`) correctly classify
   as review (exit 2), not violation — found by the new test suite
 
-## [1.1.0]
+## dont-touch-the-tests — [1.1.0]
 
 ### Added
 - Detector: CI/test-runner gate weakening (`continue-on-error`, `--ignore`,
@@ -54,7 +66,7 @@ follow the skill's `metadata.version`.
   entry (parser now sources the path from the `---` line)
 - Header lines inside hunks could be misparsed as file headers
 
-## [1.0.0]
+## dont-touch-the-tests — [1.0.0]
 
 ### Added
 - Initial skill: iron law, 5-step loop, forbidden-moves catalogue,

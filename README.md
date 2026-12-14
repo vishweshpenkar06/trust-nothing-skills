@@ -11,7 +11,8 @@ your own diff, get a verdict with an exit code, paste it in the summary.
 | Skill | What it stops | Status |
 |---|---|---|
 | [`dont-touch-the-tests`](.agents/skills/dont-touch-the-tests/SKILL.md) | Agents weakening/deleting/skipping tests to turn CI green | ✅ v1.3 — detector (27 tests, 6 languages) + demo + 8 evals + examples + CI guide |
-| `show-your-work` · `stay-in-lane` · `delete-first` · `reuse-or-reason` · `replace-dont-patch` | Fake-done claims, scope drift, bloat, duplication, shim-hoarding | 🚧 planned |
+| [`stay-in-lane`](.agents/skills/stay-in-lane/SKILL.md) | Drive-by refactors & silent scope creep; HOLD guard for DB/auth/secrets/CI | ✅ v1.0 — classifier (13 tests) + HOLD templates + 5 evals |
+| `show-your-work` · `delete-first` · `reuse-or-reason` · `replace-dont-patch` | Fake-done claims, bloat, duplication, shim-hoarding | 🚧 planned |
 | `session-forensics` · `memory-quarantine` · `vet-the-skill` · `prove-the-numbers` | Transcript waste, memory poisoning, malicious skills, untraceable numbers | 🚧 planned |
 
 ## Hero: dont-touch-the-tests
@@ -59,10 +60,32 @@ python3 .agents/skills/dont-touch-the-tests/scripts/demo.py                     
 python3 .agents/skills/dont-touch-the-tests/scripts/check_test_diff.py --repo . --acknowledge "pricing v2, ticket #42"
 ```
 
+## Skill 2: stay-in-lane
+
+> *Edit only the files the task names. Everything tempting outside
+> scope gets reported, not edited.*
+
+- **Scope declaration before any edit** (SCOPE / OUT / HOLD), negative
+  constraints treated as acceptance criteria, mechanical consequences
+  allowed but declared, drive-by fixes reported not done
+- **HOLD list** — DB migrations/schema, auth, secrets, CI/deploy,
+  dependencies/lockfiles, money code: stop and get path-named approval
+- **Detector** `check_scope.py` — classifies every touched file:
+  exit `0` in scope · `2` HOLD-list files (approval must be named) ·
+  `3` out of declared scope. Templates and worked examples in
+  `references/hold-list.md` / `references/examples.md`
+
+```bash
+python3 .agents/skills/stay-in-lane/scripts/check_scope.py --repo . \
+  --allow "lib/refunds/service.ts" --allow "lib/refunds/service.test.ts"
+python3 .agents/skills/stay-in-lane/tests/test_check_scope.py   # 13 tests
+```
+
 ## Install
 
 ```bash
 npx skills add vishweshpenkar06/trust-nothing-skills --skill dont-touch-the-tests
+npx skills add vishweshpenkar06/trust-nothing-skills --skill stay-in-lane
 ```
 
 Or manually: copy/symlink `.agents/skills/dont-touch-the-tests` into
