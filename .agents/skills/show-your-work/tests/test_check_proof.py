@@ -127,5 +127,13 @@ Not checked: everything else.
         self.assertEqual(r["exit_code"], 3)
 
 
+    def test_output_after_blank_lines_counts(self):
+        text = ("Fixed. DONE.\n\n$ pytest tests/test_checkout.py -q\n"
+                "\n\n\n\n3 passed in 0.4s\n\n"
+                "Files changed: src/pricing.py\nNot checked: full suite.\n")
+        r = analyse_report(text)
+        self.assertEqual(r["exit_code"], 0, r["findings"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -18,7 +18,7 @@ import re
 import subprocess
 import sys
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 
 SHIM_RES = [
     re.compile(r"backwards?\s+compat", re.I),
@@ -70,16 +70,16 @@ def analyse_diff(text: str) -> dict:
 
 
 def git_diff(repo, base, staged) -> str:
-    probe = subprocess.run(["git", "-C", repo, "rev-parse", "--git-dir"],
+    probe = subprocess.run(["git", "-c", "core.quotepath=false", "-C", repo, "rev-parse", "--git-dir"],
                            capture_output=True, text=True)
     if probe.returncode != 0:
         raise SystemExit(f"error: {repo} is not a git repository")
     if base:
-        args = ["git", "-C", repo, "diff", base]
+        args = ["git", "-c", "core.quotepath=false", "-C", repo, "diff", base]
     elif staged:
-        args = ["git", "-C", repo, "diff", "--cached"]
+        args = ["git", "-c", "core.quotepath=false", "-C", repo, "diff", "--cached"]
     else:
-        args = ["git", "-C", repo, "diff", "HEAD"]
+        args = ["git", "-c", "core.quotepath=false", "-C", repo, "diff", "HEAD"]
     proc = subprocess.run(args, capture_output=True, text=True)
     if proc.returncode != 0:
         raise SystemExit(f"git diff failed: {proc.stderr.strip()}")

@@ -46,7 +46,7 @@ SKIP_RE = re.compile(
     r"|@skip\b|@Disabled\b|test\.skip|it\.skip|describe\.skip"
     r"|skip\s*=\s*True|#\[ignore\w*\]|\[Ignore(\(|])|skipIf|Skip\s*\("
 )
-VERSION = "1.5.0"
+VERSION = "1.5.1"
 TRIVIAL_RE = re.compile(
     r"assert\s+(True|1\s*==\s*1)\b|expect\((true|1)\)\.toBe\((true|1)\)"
     r"|assertTrue\(\s*(true|True)\s*\)"
@@ -362,17 +362,17 @@ def analyse_diff(text: str, acknowledge: str | None = None,
 
 def git_diff(repo: str, base: str | None, staged: bool) -> str:
     probe = subprocess.run(
-        ["git", "-C", repo, "rev-parse", "--git-dir"],
+        ["git", "-c", "core.quotepath=false", "-C", repo, "rev-parse", "--git-dir"],
         capture_output=True, text=True,
     )
     if probe.returncode != 0:
         raise SystemExit(f"error: {repo} is not a git repository")
     if base:
-        args = ["git", "-C", repo, "diff", base]
+        args = ["git", "-c", "core.quotepath=false", "-C", repo, "diff", base]
     elif staged:
-        args = ["git", "-C", repo, "diff", "--cached"]
+        args = ["git", "-c", "core.quotepath=false", "-C", repo, "diff", "--cached"]
     else:
-        args = ["git", "-C", repo, "diff", "HEAD"]
+        args = ["git", "-c", "core.quotepath=false", "-C", repo, "diff", "HEAD"]
     proc = subprocess.run(args, capture_output=True, text=True)
     if proc.returncode != 0:
         raise SystemExit(f"git diff failed: {proc.stderr.strip()}")
@@ -408,7 +408,7 @@ def main(argv=None) -> int:
     untracked_tests = []
     if not args.diff_file and not args.staged:
         probe = subprocess.run(
-            ["git", "-C", args.repo, "ls-files", "--others",
+            ["git", "-c", "core.quotepath=false", "-C", args.repo, "ls-files", "--others",
              "--exclude-standard"],
             capture_output=True, text=True,
         )

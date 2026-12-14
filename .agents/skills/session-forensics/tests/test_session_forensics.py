@@ -84,5 +84,13 @@ class ForensicsTests(unittest.TestCase):
         self.assertEqual(r["tokens_recorded"], 150)
 
 
+    def test_zero_total_falls_back_to_splits(self):
+        r = analyse_lines(lines(
+            {"usage": {"input_tokens": 40, "output_tokens": 10,
+                       "total_tokens": 0}},
+        ))
+        self.assertEqual(r["tokens_recorded"], 50)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

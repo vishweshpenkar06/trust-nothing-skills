@@ -14,7 +14,7 @@ compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: verification
-  version: 1.2.0
+  version: 1.2.1
 ---
 
 # Show Your Work

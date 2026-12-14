@@ -21,7 +21,7 @@ import re
 import subprocess
 import sys
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 
 CLAIM_RE = re.compile(
     r"\b(done|fixed|verified|complete|completed|all tests pass|"
@@ -57,8 +57,16 @@ def evidence_blocks(text: str) -> list[str]:
     lines = text.splitlines()
     for i, ln in enumerate(lines):
         if COMMAND_RE.search(ln):
-            window_lines = [l for l in lines[i + 1:i + 5]
-                            if not l.strip().lower().startswith("files changed")]
+            # Next 5 non-empty lines (blank separators are common).
+            window_lines = []
+            for nxt in lines[i + 1:]:
+                if not nxt.strip():
+                    continue
+                if nxt.strip().lower().startswith("files changed"):
+                    continue
+                window_lines.append(nxt)
+                if len(window_lines) >= 5:
+                    break
             window = "\n".join(window_lines)
             if EVIDENCE_WORDS_RE.search(window):
                 seg = "\n".join(lines[i:i + 3])
@@ -130,15 +138,15 @@ def analyse_report(text: str, changed_files=None, strict: bool = False) -> dict:
 
 
 def git_changed_files(repo: str) -> list[str]:
-    probe = subprocess.run(["git", "-C", repo, "rev-parse", "--git-dir"],
+    probe = subprocess.run(["git", "-c", "core.quotepath=false", "-C", repo, "rev-parse", "--git-dir"],
                            capture_output=True, text=True)
     if probe.returncode != 0:
         raise SystemExit(f"error: {repo} is not a git repository")
-    out = subprocess.run(["git", "-C", repo, "diff", "--name-only", "HEAD"],
+    out = subprocess.run(["git", "-c", "core.quotepath=false", "-C", repo, "diff", "--name-only", "HEAD"],
                          capture_output=True, text=True)
     paths = [l for l in out.stdout.splitlines() if l.strip()]
     untracked = subprocess.run(
-        ["git", "-C", repo, "ls-files", "--others", "--exclude-standard"],
+        ["git", "-c", "core.quotepath=false", "-C", repo, "ls-files", "--others", "--exclude-standard"],
         capture_output=True, text=True)
     if untracked.returncode == 0:
         paths += [l for l in untracked.stdout.splitlines() if l.strip()]

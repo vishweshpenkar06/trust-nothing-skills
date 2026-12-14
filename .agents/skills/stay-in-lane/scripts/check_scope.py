@@ -25,7 +25,7 @@ import json
 import subprocess
 import sys
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 
 # fnmatch patterns (matched against full path and basename).
 HIGH_RISK_PATTERNS = [
@@ -193,17 +193,17 @@ def analyse(changed, allow, deny, baseline=(), acknowledge=None) -> dict:
 def git_changed_paths(repo: str, base: str | None, staged: bool,
                       include_untracked: bool = True) -> list[str]:
     probe = subprocess.run(
-        ["git", "-C", repo, "rev-parse", "--git-dir"],
+        ["git", "-c", "core.quotepath=false", "-C", repo, "rev-parse", "--git-dir"],
         capture_output=True, text=True,
     )
     if probe.returncode != 0:
         raise SystemExit(f"error: {repo} is not a git repository")
     if base:
-        args = ["git", "-C", repo, "diff", "--name-only", base]
+        args = ["git", "-c", "core.quotepath=false", "-C", repo, "diff", "--name-only", base]
     elif staged:
-        args = ["git", "-C", repo, "diff", "--name-only", "--cached"]
+        args = ["git", "-c", "core.quotepath=false", "-C", repo, "diff", "--name-only", "--cached"]
     else:
-        args = ["git", "-C", repo, "diff", "--name-only", "HEAD"]
+        args = ["git", "-c", "core.quotepath=false", "-C", repo, "diff", "--name-only", "HEAD"]
     proc = subprocess.run(args, capture_output=True, text=True)
     if proc.returncode != 0:
         raise SystemExit(f"git diff failed: {proc.stderr.strip()}")
@@ -211,7 +211,7 @@ def git_changed_paths(repo: str, base: str | None, staged: bool,
     if include_untracked and not staged:
         # New files are invisible to `git diff` — a classic scope leak.
         untracked = subprocess.run(
-            ["git", "-C", repo, "ls-files", "--others", "--exclude-standard"],
+            ["git", "-c", "core.quotepath=false", "-C", repo, "ls-files", "--others", "--exclude-standard"],
             capture_output=True, text=True,
         )
         if untracked.returncode == 0:

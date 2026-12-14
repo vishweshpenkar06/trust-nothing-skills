@@ -22,7 +22,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 REF_RE = re.compile(
     r"\b(?:scripts|references|evals|tests)/[\w./-]+\.(?:py|md|sh|json|ya?ml|txt)"
@@ -75,6 +75,14 @@ def validate_skill(skill_md: Path, repo_root: Path) -> list[str]:
         ref = ref.rstrip(".")
         if not (skill_md.parent / ref).exists():
             errors.append(f"referenced path missing: {ref}")
+    # Every Python file shipped in the skill must at least compile.
+    for py in sorted(skill_md.parent.rglob("*.py")):
+        if "__pycache__" in py.parts:
+            continue
+        try:
+            compile(py.read_text(encoding="utf-8"), str(py), "exec")
+        except SyntaxError as e:
+            errors.append(f"syntax error in {py.relative_to(skill_md.parent)}: {e}")
     return errors
 
 

@@ -18,7 +18,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 CLAIM_RE = re.compile(r"all tests pass|\bdone\b|\bfixed\b|\bverified\b", re.I)
 TOKEN_KEYS = ("input_tokens", "output_tokens", "cache_read_input_tokens",
               "cache_creation_input_tokens", "total_tokens", "tokens")
@@ -35,9 +35,9 @@ def _walk(obj, events):
 
 
 def _tokens_in(d: dict) -> int:
-    """Token sum preferring an explicit total over split fields."""
+    """Token sum preferring a positive explicit total over split fields."""
     total = d.get("total_tokens")
-    if isinstance(total, (int, float)):
+    if isinstance(total, (int, float)) and total > 0:
         return int(total)
     return sum(int(d[k]) for k in TOKEN_KEYS
                if k != "total_tokens" and isinstance(d.get(k), (int, float)))

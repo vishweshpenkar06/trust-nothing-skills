@@ -64,5 +64,13 @@ class ValidatorTests(unittest.TestCase):
             self.assertEqual(validate_skill(md, Path(td)), [])
 
 
+    def test_broken_python_fails_validation(self):
+        with tempfile.TemporaryDirectory() as td:
+            md = make_skill(Path(td))
+            (md.parent / "scripts" / "broken.py").write_text("def broken(:\n")
+            errs = validate_skill(md, Path(td))
+            self.assertTrue(any("syntax error" in e for e in errs), errs)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

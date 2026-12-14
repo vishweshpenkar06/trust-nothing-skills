@@ -18,6 +18,20 @@ follow the skill's `metadata.version`.
 - CONTRIBUTING.md: how to add a skill to the pack to standard
 - Test counts corrected after round 1 (memory 7, forensics 7, vet 8)
 
+## Max polish round — cross-cutting hardening
+
+- All git detectors: `-c core.quotepath=false` — filenames with spaces
+  and non-ASCII now classify correctly (proven live, src/my file.py)
+- Pack validator 1.1.0: compile-checks every shipped .py file
+  (syntax errors fail validation, with regression test)
+- show-your-work 1.2.1: evidence window = next 5 non-empty lines
+  (blank separators no longer hide real output)
+- session-forensics 1.1.1: total_tokens=0 falls back to split fields
+- reuse-or-reason 1.1.1: repo scan skips venv/.venv/__pycache__
+- Patch version bumps: dont-touch-the-tests 1.5.1, stay-in-lane 1.2.1,
+  delete-first 1.0.1, replace-dont-patch 1.1.1
+- Tests: 126 skill + 8 validator = 134, all green
+
 ## Ultra polish — all skills (detector round)
 
 - dont-touch-the-tests 1.5.0: test-file renames out of test paths flagged;

@@ -21,7 +21,7 @@ import re
 import subprocess
 import sys
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 LARGE_ADD = 100
 
 
@@ -85,16 +85,16 @@ def analyse(rows: list[dict], mode: str = "refactor") -> dict:
 
 
 def git_numstat(repo, base, staged) -> str:
-    probe = subprocess.run(["git", "-C", repo, "rev-parse", "--git-dir"],
+    probe = subprocess.run(["git", "-c", "core.quotepath=false", "-C", repo, "rev-parse", "--git-dir"],
                            capture_output=True, text=True)
     if probe.returncode != 0:
         raise SystemExit(f"error: {repo} is not a git repository")
     if base:
-        args = ["git", "-C", repo, "diff", "--numstat", base]
+        args = ["git", "-c", "core.quotepath=false", "-C", repo, "diff", "--numstat", base]
     elif staged:
-        args = ["git", "-C", repo, "diff", "--numstat", "--cached"]
+        args = ["git", "-c", "core.quotepath=false", "-C", repo, "diff", "--numstat", "--cached"]
     else:
-        args = ["git", "-C", repo, "diff", "--numstat", "HEAD"]
+        args = ["git", "-c", "core.quotepath=false", "-C", repo, "diff", "--numstat", "HEAD"]
     proc = subprocess.run(args, capture_output=True, text=True)
     if proc.returncode != 0:
         raise SystemExit(f"git diff failed: {proc.stderr.strip()}")

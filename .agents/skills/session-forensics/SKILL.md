@@ -14,7 +14,7 @@ compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: diagnostics
-  version: 1.1.0
+  version: 1.1.1
 ---
 
 # Session Forensics

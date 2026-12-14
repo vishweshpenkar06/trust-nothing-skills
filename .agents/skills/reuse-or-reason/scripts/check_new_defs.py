@@ -21,7 +21,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 DEF_RES = [
     re.compile(r"^\s*(?:async\s+)?def\s+(\w+)\s*\("),
     re.compile(r"^\s*class\s+(\w+)"),
@@ -67,7 +67,7 @@ def find_existing_defs(root: Path, name: str, exclude: set[str]) -> list[str]:
     for p in sorted(root.rglob("*")):
         if p.is_dir() or p.suffix not in SCAN_EXTS:
             continue
-        if ".git" in p.parts or "node_modules" in p.parts:
+        if {".git", "node_modules", "__pycache__", "venv", ".venv"} & set(p.parts):
             continue
         rel = p.relative_to(root).as_posix()
         if rel in exclude:
@@ -124,16 +124,16 @@ def analyse(diff_text: str, root: Path) -> dict:
 
 
 def git_diff(repo, base, staged) -> str:
-    probe = subprocess.run(["git", "-C", repo, "rev-parse", "--git-dir"],
+    probe = subprocess.run(["git", "-c", "core.quotepath=false", "-C", repo, "rev-parse", "--git-dir"],
                            capture_output=True, text=True)
     if probe.returncode != 0:
         raise SystemExit(f"error: {repo} is not a git repository")
     if base:
-        args = ["git", "-C", repo, "diff", base]
+        args = ["git", "-c", "core.quotepath=false", "-C", repo, "diff", base]
     elif staged:
-        args = ["git", "-C", repo, "diff", "--cached"]
+        args = ["git", "-c", "core.quotepath=false", "-C", repo, "diff", "--cached"]
     else:
-        args = ["git", "-C", repo, "diff", "HEAD"]
+        args = ["git", "-c", "core.quotepath=false", "-C", repo, "diff", "HEAD"]
     proc = subprocess.run(args, capture_output=True, text=True)
     if proc.returncode != 0:
         raise SystemExit(f"git diff failed: {proc.stderr.strip()}")

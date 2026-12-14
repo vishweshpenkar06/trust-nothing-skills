@@ -10,20 +10,20 @@ your own diff, get a verdict with an exit code, paste it in the summary.
 
 ## Skills
 
-**10 skills · 131 tests (124 skill + 7 validator) · 10 runnable demos · CI-verified on Python 3.10–3.12**
+**10 skills · 134 tests (126 skill + 8 validator) · 10 runnable demos · CI-verified on Python 3.10–3.12**
 
 | Skill | What it stops | Status |
 |---|---|---|
-| [`dont-touch-the-tests`](.agents/skills/dont-touch-the-tests/SKILL.md) | Agents weakening/deleting/skipping tests to turn CI green | ✅ v1.5 — detector (32 tests, renames/negation/untracked) + demo + 8 evals |
-| [`stay-in-lane`](.agents/skills/stay-in-lane/SKILL.md) | Drive-by refactors & silent scope creep; HOLD guard for DB/auth/secrets/CI | ✅ v1.2 — classifier (21 tests, auth false-positive fixed) + demo + HOLD templates + 8 evals |
-| [`show-your-work`](.agents/skills/show-your-work/SKILL.md) | Fake-done claims unsupported by evidence | ✅ v1.2 — report linter (14 tests, --strict, boundary file matching) + demo + proof template + 5 evals |
-| [`delete-first`](.agents/skills/delete-first/SKILL.md) | Bloat: additions where deletion/reuse suffices | ✅ v1.0 — net-line detector (8 tests) + deletion ladder + 5 evals |
-| [`reuse-or-reason`](.agents/skills/reuse-or-reason/SKILL.md) | Reinvented helpers/components instead of existing ones | ✅ v1.1 — new-def detector (6 tests, same-file duplicates) + justification rule + 5 evals |
+| [`dont-touch-the-tests`](.agents/skills/dont-touch-the-tests/SKILL.md) | Agents weakening/deleting/skipping tests to turn CI green | ✅ v1.5.1 — detector (32 tests, renames/negation/untracked) + demo + 8 evals |
+| [`stay-in-lane`](.agents/skills/stay-in-lane/SKILL.md) | Drive-by refactors & silent scope creep; HOLD guard for DB/auth/secrets/CI | ✅ v1.2.1 — classifier (21 tests, auth false-positive fixed) + demo + HOLD templates + 8 evals |
+| [`show-your-work`](.agents/skills/show-your-work/SKILL.md) | Fake-done claims unsupported by evidence | ✅ v1.2.1 — report linter (15 tests, --strict, boundary file matching) + demo + proof template + 5 evals |
+| [`delete-first`](.agents/skills/delete-first/SKILL.md) | Bloat: additions where deletion/reuse suffices | ✅ v1.0.1 — net-line detector (8 tests + deletion ladder + 5 evals |
+| [`reuse-or-reason`](.agents/skills/reuse-or-reason/SKILL.md) | Reinvented helpers/components instead of existing ones | ✅ v1.1.1 — new-def detector (6 tests, same-file duplicates) + justification rule + 5 evals |
 | [`memory-quarantine`](.agents/skills/memory-quarantine/SKILL.md) | Poisoned agent memory/config steering future sessions | ✅ v1.1 — baseline/drift guard (8 tests, init scan) + tiers + demo |
-| [`session-forensics`](.agents/skills/session-forensics/SKILL.md) | Invisible session loops, token burn & unsupported claims | ✅ v1.1 — transcript analyser (9 tests, total-repeat + token-total) + report guide + 4 evals |
+| [`session-forensics`](.agents/skills/session-forensics/SKILL.md) | Invisible session loops, token burn & unsupported claims | ✅ v1.1.1 — transcript analyser (10 tests, total-repeat + token-total) + report guide + 4 evals |
 | [`prove-the-numbers`](.agents/skills/prove-the-numbers/SKILL.md) | Untraceable/wrong aggregates & unreconciled data moves | ✅ v1.1 — SQL gate + reconciler (11 tests, SELECT-INTO) + checklist + 5 evals |
 | [`vet-the-skill`](.agents/skills/vet-the-skill/SKILL.md) | Malicious/unvetted third-party skills & scripts | ✅ v1.1 — static scanner (9 tests, download-exec) + threat catalogue + 5 evals |
-| [`replace-dont-patch`](.agents/skills/replace-dont-patch/SKILL.md) | Shims/fallbacks built around wrong code instead of replacing it | ✅ v1.1 — shim-pattern detector (6 tests) + sunset rule + 5 evals |
+| [`replace-dont-patch`](.agents/skills/replace-dont-patch/SKILL.md) | Shims/fallbacks built around wrong code instead of replacing it | ✅ v1.1.1 — shim-pattern detector (6 tests + sunset rule + 5 evals |
 | `vet-the-skill` · `prove-the-numbers` rows are shipped above | Script-lite tier | ✅ |
 
 ## Which skill when? (30-second map)
