@@ -16,7 +16,8 @@ your own diff, get a verdict with an exit code, paste it in the summary.
 | [`stay-in-lane`](.agents/skills/stay-in-lane/SKILL.md) | Drive-by refactors & silent scope creep; HOLD guard for DB/auth/secrets/CI | ✅ v1.2 — classifier (21 tests, auth false-positive fixed) + demo + HOLD templates + 8 evals |
 | [`show-your-work`](.agents/skills/show-your-work/SKILL.md) | Fake-done claims unsupported by evidence | ✅ v1.1 — report linter (13 tests, --strict) + demo + proof template + 5 evals |
 | [`delete-first`](.agents/skills/delete-first/SKILL.md) | Bloat: additions where deletion/reuse suffices | ✅ v1.0 — net-line detector (8 tests) + deletion ladder + 5 evals |
-| `reuse-or-reason` · `replace-dont-patch` | Duplication, shim-hoarding | 🚧 planned |
+| [`reuse-or-reason`](.agents/skills/reuse-or-reason/SKILL.md) | Reinvented helpers/components instead of existing ones | ✅ v1.0 — new-def detector (5 tests) + justification rule + 5 evals |
+| `replace-dont-patch` | Shim-hoarding | 🚧 planned |
 | `session-forensics` · `memory-quarantine` · `vet-the-skill` · `prove-the-numbers` | Transcript waste, memory poisoning, malicious skills, untraceable numbers | 🚧 planned |
 
 ## Hero: dont-touch-the-tests
@@ -111,6 +112,7 @@ npx skills add vishweshpenkar06/trust-nothing-skills --skill dont-touch-the-test
 npx skills add vishweshpenkar06/trust-nothing-skills --skill stay-in-lane
 npx skills add vishweshpenkar06/trust-nothing-skills --skill show-your-work
 npx skills add vishweshpenkar06/trust-nothing-skills --skill delete-first
+npx skills add vishweshpenkar06/trust-nothing-skills --skill reuse-or-reason
 ```
 
 Or manually: copy/symlink `.agents/skills/dont-touch-the-tests` into

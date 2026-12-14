@@ -4,6 +4,16 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## reuse-or-reason — [1.0.0]
+
+### Added
+- Search-before-write skill: name/concept/neighbour/platform search,
+  canonical-copy procedure, mandatory one-line justification per new
+  public definition
+- `scripts/check_new_defs.py`: extracts added definitions (Py/JS/TS/Go)
+  and flags same-name collisions with existing repo definitions;
+  5 unit tests; demo (reinvented flagged exit 2, unique exit 0); 5 evals
+
 ## delete-first — [1.0.0]
 
 ### Added
