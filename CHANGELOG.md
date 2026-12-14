@@ -4,6 +4,16 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## session-forensics — [1.0.0]
+
+### Added
+- Transcript-first diagnostics: answer session questions from the JSONL
+  trace, not memory; loop/repeat/error/token/claim signals with matched fixes
+- `scripts/session_forensics.py`: format-tolerant walker (tool calls,
+  commands, repeated reads, error events, token totals with usage-dedup,
+  done-claims, consecutive-repeat loop detection); 6 unit tests; demo;
+  report-reading guide; 4 eval scenarios
+
 ## prove-the-numbers — [1.0.0]
 
 ### Added
