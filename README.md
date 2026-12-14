@@ -10,7 +10,7 @@ your own diff, get a verdict with an exit code, paste it in the summary.
 
 | Skill | What it stops | Status |
 |---|---|---|
-| [`dont-touch-the-tests`](.agents/skills/dont-touch-the-tests/SKILL.md) | Agents weakening/deleting/skipping tests to turn CI green | ✅ v1.2 — detector (23 tests, 6 languages) + 8 evals + examples + CI guide |
+| [`dont-touch-the-tests`](.agents/skills/dont-touch-the-tests/SKILL.md) | Agents weakening/deleting/skipping tests to turn CI green | ✅ v1.3 — detector (27 tests, 6 languages) + demo + 8 evals + examples + CI guide |
 | `show-your-work` · `stay-in-lane` · `delete-first` · `reuse-or-reason` · `replace-dont-patch` | Fake-done claims, scope drift, bloat, duplication, shim-hoarding | 🚧 planned |
 | `session-forensics` · `memory-quarantine` · `vet-the-skill` · `prove-the-numbers` | Transcript waste, memory poisoning, malicious skills, untraceable numbers | 🚧 planned |
 
@@ -53,7 +53,8 @@ files in this diff" — neither is a correctness guarantee.
 ```bash
 python3 .agents/skills/dont-touch-the-tests/scripts/check_test_diff.py --repo .            # your uncommitted diff
 python3 .agents/skills/dont-touch-the-tests/scripts/check_test_diff.py --repo . --base main # vs a branch
-python3 .agents/skills/dont-touch-the-tests/tests/test_check_test_diff.py                   # 23 detector tests
+python3 .agents/skills/dont-touch-the-tests/tests/test_check_test_diff.py                   # 27 detector tests
+python3 .agents/skills/dont-touch-the-tests/scripts/demo.py                                 # 60-second live demo (throwaway repo)
 # Legitimately approved test change (spec change + ticket):
 python3 .agents/skills/dont-touch-the-tests/scripts/check_test_diff.py --repo . --acknowledge "pricing v2, ticket #42"
 ```
@@ -106,6 +107,14 @@ the evidence (spec/commit) and re-run with `--acknowledge "reason"`.
 
 **Languages covered:** Python, JS/TS, Go, Java, Rust, C#, Ruby —
 patterns for assertions, test definitions, and skip markers in each.
+
+**Windows users:** use `python` instead of `python3` in the commands
+above; everything else is identical. Not in a git repo? Pipe/save a
+patch and use `--diff-file`.
+
+**Skill sometimes doesn't trigger?** Paste the 3-line standing rule
+from `references/always-on-snippet.md` into your project's `AGENTS.md`
+— details in the skill's references folder.
 
 **Full version history:** [CHANGELOG.md](CHANGELOG.md)
 

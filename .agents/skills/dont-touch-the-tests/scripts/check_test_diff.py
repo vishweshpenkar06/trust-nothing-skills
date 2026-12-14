@@ -42,9 +42,11 @@ TESTDEF_RE = re.compile(
 )
 SKIP_RE = re.compile(
     r"\.(skip|only|todo)\s*\(|xit\s*\(|xtest\s*\(|pytest\.mark\.(skip|xfail)"
-    r"|unittest\.skip|@skip\b|@Disabled\b|test\.skip|it\.skip|describe\.skip"
+    r"|pytest\.skip\(|unittest\.skip|SkipTest|self\.skipTest\(|t\.Skip\(|t\.Skipf?\("
+    r"|@skip\b|@Disabled\b|test\.skip|it\.skip|describe\.skip"
     r"|skip\s*=\s*True|#\[ignore\w*\]|\[Ignore(\(|])|skipIf|Skip\s*\("
 )
+VERSION = "1.3.0"
 TRIVIAL_RE = re.compile(
     r"assert\s+(True|1\s*==\s*1)\b|expect\((true|1)\)\.toBe\((true|1)\)"
     r"|assertTrue\(\s*(true|True)\s*\)"
@@ -234,6 +236,12 @@ def analyse_file(path: str, entry: dict) -> list[dict]:
         if (stripped.startswith("#") or stripped.startswith("//")) \
                 and ASSERTION_RE.search(ln):
             add("commented-assertion", "suspicious", stripped[:160])
+        # Whole test body commented out: def line commented, or every
+        # assertion in the added block is commented (heuristic).
+        body = stripped[1:].strip() if stripped[:1] in "#/" else stripped
+        if (stripped.startswith("#") or stripped.startswith("//")) \
+                and TESTDEF_RE.search(body):
+            add("commented-test-def", "violation", stripped[:160])
 
     # Swallowing the failure instead of fixing it.
     for ln in added:
@@ -342,6 +350,8 @@ def main(argv=None) -> int:
                     help="record human approval for test edits "
                          "(e.g. 'spec v2, ticket #123'); downgrades "
                          "violations to acknowledged review findings")
+    ap.add_argument("--version", action="version",
+                    version=f"check_test_diff.py {VERSION}")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args(argv)
 

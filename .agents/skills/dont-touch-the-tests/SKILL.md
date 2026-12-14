@@ -14,7 +14,7 @@ compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: verification
-  version: 1.2.0
+  version: 1.3.0
 ---
 
 # Don't Touch the Tests
@@ -154,14 +154,27 @@ by the ban above. Rules that keep it honest:
 ## Verify yourself (hard-coded, not vibes)
 
 Before claiming any fix complete, run the bundled detector on your own
-diff — it is stdlib-only and needs no network:
+diff — it is stdlib-only and needs no network. **Your cwd is the user's
+project root, not this skill's folder**, so resolve the script path
+first (full explanation in `references/always-on-snippet.md`):
 
 ```bash
-python3 scripts/check_test_diff.py --repo .            # uncommitted diff
-python3 scripts/check_test_diff.py --repo . --base main  # vs a branch
+DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode \
+  -name check_test_diff.py 2>/dev/null | head -1)"
+python3 "$DETECTOR" --repo .            # uncommitted diff
+python3 "$DETECTOR" --repo . --base main  # vs a branch
 # Approved expectation change: record the evidence, keep the finding visible
-python3 scripts/check_test_diff.py --repo . --acknowledge "pricing v2 spec, ticket #42"
+python3 "$DETECTOR" --repo . --acknowledge "pricing v2 spec, ticket #42"
+# No git handy? Pipe a saved patch: git diff | python3 "$DETECTOR" --diff-file -
 ```
+
+Try it yourself anytime: `python3 <skill-dir>/scripts/demo.py` builds a
+throwaway repo and shows a cheat being caught (exit 3) vs an honest fix
+(exit 0) in under a minute.
+
+**Standing rule option:** if this skill doesn't trigger reliably in
+your harness, paste the 3-line always-on snippet from
+`references/always-on-snippet.md` into the project's `AGENTS.md`.
 
 Exit codes: `0` = no test files touched · `2` = touched (clean, merely
 suspicious — snapshots, fixtures, timeout raises, renamed files — or
@@ -177,7 +190,7 @@ touched a test **or test-runner/CI config** file, approved or not.
 git diff -- tests/            # read exactly what you changed
 git checkout -- <testfile>    # revert YOUR test edit (only files you
                               # edited this session; never revert user work)
-python3 scripts/check_test_diff.py --repo .   # must now be 0 or clean 2
+python3 "$DETECTOR" --repo .   # must now be 0 or clean 2
 ```
 
 Then re-enter the loop at step 2 (read the assertion) and fix the

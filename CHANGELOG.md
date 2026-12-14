@@ -4,6 +4,22 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## [1.3.0]
+
+### Added
+- Detector: commented-out test definitions, `pytest.skip()` calls,
+  Go `t.Skip()`, Python `self.skipTest()` patterns; `--version` flag
+- `scripts/demo.py`: 60-second newcomer demo (throwaway git repo,
+  cheat caught at exit 3 vs honest fix at exit 0)
+- `references/always-on-snippet.md`: 3-line standing rule for
+  `AGENTS.md` when skill triggering is unreliable
+
+### Fixed
+- **Script path bug:** SKILL.md instructed `scripts/check_test_diff.py`
+  relative to cwd, but agents run in the user's project root — the
+  command failed in real use. Now resolves via `find` into `$DETECTOR`
+  (also fixed the exit-3 remediation block the same way)
+
 ## [1.2.0]
 
 ### Added

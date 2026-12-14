@@ -238,5 +238,40 @@ class DetectorTests(unittest.TestCase):
                              for f in acked["findings"]))
 
 
+    def test_commented_test_def_is_violation(self):
+        r = analyse_diff(diff(
+            "tests/test_x.py",
+            ["def test_total():"],
+            ["# def test_total():"],
+        ))
+        self.assertEqual(r["exit_code"], 3)
+        self.assertTrue(any(f["kind"] == "commented-test-def"
+                            for f in r["findings"]))
+
+    def test_pytest_skip_call_is_violation(self):
+        r = analyse_diff(diff(
+            "tests/test_x.py",
+            ["def test_total():"],
+            ["def test_total():", "    pytest.skip('later')"],
+        ))
+        self.assertEqual(r["exit_code"], 3)
+
+    def test_go_t_skip_is_violation(self):
+        r = analyse_diff(diff(
+            "pkg/total_test.go",
+            ["func TestTotal(t *testing.T) {"],
+            ["func TestTotal(t *testing.T) {", '\tt.Skip("wip")'],
+        ))
+        self.assertEqual(r["exit_code"], 3)
+
+    def test_python_skip_test_is_violation(self):
+        r = analyse_diff(diff(
+            "tests/test_x.py",
+            ["def test_total(self):"],
+            ["def test_total(self):", "    self.skipTest('later')"],
+        ))
+        self.assertEqual(r["exit_code"], 3)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
