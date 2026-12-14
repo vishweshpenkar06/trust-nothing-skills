@@ -4,6 +4,15 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## memory-quarantine — [1.0.0]
+
+### Added
+- Trust-surface hygiene (OWASP ASI06): hash-baseline CLAUDE.md/AGENTS.md/
+  MEMORY.md/hooks/settings, drift + suspicious-line detection,
+  snapshot/restore, provenance tiers (T1 user → T4 injection never promoted)
+- `scripts/memory_guard.py` init/check/restore; 6 unit tests; demo
+  (clean/drift/poison/restore); incident playbook; 4 eval scenarios
+
 ## session-forensics — [1.0.0]
 
 ### Added

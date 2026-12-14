@@ -17,11 +17,12 @@ your own diff, get a verdict with an exit code, paste it in the summary.
 | [`show-your-work`](.agents/skills/show-your-work/SKILL.md) | Fake-done claims unsupported by evidence | ✅ v1.1 — report linter (13 tests, --strict) + demo + proof template + 5 evals |
 | [`delete-first`](.agents/skills/delete-first/SKILL.md) | Bloat: additions where deletion/reuse suffices | ✅ v1.0 — net-line detector (8 tests) + deletion ladder + 5 evals |
 | [`reuse-or-reason`](.agents/skills/reuse-or-reason/SKILL.md) | Reinvented helpers/components instead of existing ones | ✅ v1.0 — new-def detector (5 tests) + justification rule + 5 evals |
+| [`memory-quarantine`](.agents/skills/memory-quarantine/SKILL.md) | Poisoned agent memory/config steering future sessions | ✅ v1.0 — baseline/drift guard (6 tests) + tiers + demo |
 | [`session-forensics`](.agents/skills/session-forensics/SKILL.md) | Invisible session loops, token burn & unsupported claims | ✅ v1.0 — transcript analyser (6 tests) + report guide + 4 evals |
 | [`prove-the-numbers`](.agents/skills/prove-the-numbers/SKILL.md) | Untraceable/wrong aggregates & unreconciled data moves | ✅ v1.0 — SQL gate + reconciler (10 tests) + checklist + 5 evals |
 | [`vet-the-skill`](.agents/skills/vet-the-skill/SKILL.md) | Malicious/unvetted third-party skills & scripts | ✅ v1.0 — static scanner (7 tests) + threat catalogue + 5 evals |
 | [`replace-dont-patch`](.agents/skills/replace-dont-patch/SKILL.md) | Shims/fallbacks built around wrong code instead of replacing it | ✅ v1.0 — shim-pattern detector (5 tests) + sunset rule + 5 evals |
-| `session-forensics` · `memory-quarantine` · `vet-the-skill` · `prove-the-numbers` | Transcript waste, memory poisoning, malicious skills, untraceable numbers | 🚧 planned |
+| `vet-the-skill` · `prove-the-numbers` rows are shipped above | Script-lite tier | ✅ |
 
 ## Hero: dont-touch-the-tests
 
@@ -120,6 +121,7 @@ npx skills add vishweshpenkar06/trust-nothing-skills --skill replace-dont-patch
 npx skills add vishweshpenkar06/trust-nothing-skills --skill vet-the-skill
 npx skills add vishweshpenkar06/trust-nothing-skills --skill prove-the-numbers
 npx skills add vishweshpenkar06/trust-nothing-skills --skill session-forensics
+npx skills add vishweshpenkar06/trust-nothing-skills --skill memory-quarantine
 ```
 
 Or manually: copy/symlink `.agents/skills/dont-touch-the-tests` into
