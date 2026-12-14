@@ -4,6 +4,14 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## Polish round 1 — detector hardening (all skills)
+
+- session-forensics: empty/unparseable transcript now EMPTY-TRANSCRIPT
+  exit 2 instead of a misleading clean pass
+- vet-the-skill: directory with nothing scannable warns instead of PASS
+- memory-quarantine: zero-file baseline flagged EMPTY-BASELINE exit 2
+- Tests: forensics 6→7, vet 7→8, memory 6→7; pack validator ALL PASS
+
 ## memory-quarantine — [1.0.0]
 
 ### Added

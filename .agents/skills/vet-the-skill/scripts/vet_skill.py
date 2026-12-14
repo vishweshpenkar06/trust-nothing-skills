@@ -102,6 +102,12 @@ def scan(root: Path) -> dict:
                     if kind == "subprocess":
                         capabilities["subprocess"] += 1
                     break
+    if files_scanned == 0:
+        findings.append({
+            "file": str(root), "line": 0, "kind": "nothing-scanned",
+            "severity": "warn",
+            "detail": "no scannable text files found — empty dir, or "
+                      "only binaries (which are never PASS by default)"})
     has_fail = any(f["severity"] == "fail" for f in findings)
     has_warn = any(f["severity"] == "warn" for f in findings)
     verdict, code = ("FAIL", 3) if has_fail else (

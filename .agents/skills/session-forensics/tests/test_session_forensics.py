@@ -59,5 +59,11 @@ class ForensicsTests(unittest.TestCase):
         self.assertGreaterEqual(r["claim_phrases"], 1)
 
 
+    def test_empty_transcript_flagged(self):
+        r = analyse_lines(["", "not json"])
+        self.assertEqual(r["exit_code"], 2)
+        self.assertEqual(r["verdict"], "EMPTY-TRANSCRIPT")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

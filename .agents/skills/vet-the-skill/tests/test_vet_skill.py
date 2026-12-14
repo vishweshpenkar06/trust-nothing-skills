@@ -67,5 +67,13 @@ class VetTests(unittest.TestCase):
             self.assertTrue(any("payload.bin" in s for s in r["files_skipped"]))
 
 
+    def test_empty_dir_is_warn_not_pass(self):
+        with tempfile.TemporaryDirectory() as td:
+            r = scan(Path(td))
+            self.assertEqual(r["exit_code"], 2)
+            self.assertTrue(any(f["kind"] == "nothing-scanned"
+                                for f in r["findings"]))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

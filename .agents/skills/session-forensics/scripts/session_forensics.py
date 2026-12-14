@@ -126,9 +126,18 @@ def analyse_lines(lines) -> dict:
     report = analyse_events(parsed)
     report["parsed_lines"] = len(parsed)
     report["skipped_bad_lines"] = bad
+    if not parsed:
+        report["verdict"] = "EMPTY-TRANSCRIPT"
+        report["exit_code"] = 2
+        report["findings"] = [{
+            "kind": "empty-transcript", "severity": "suspicious",
+            "detail": "no parseable events — wrong file, or harness "
+                      "does not record this format"}]
+        return report
     report["verdict"] = ("LOOP-DETECTED" if report["loops"] or
                          report["repeated_reads"] else "NO-LOOPS")
     report["exit_code"] = 2 if report["verdict"] == "LOOP-DETECTED" else 0
+    report["findings"] = []
     return report
 
 

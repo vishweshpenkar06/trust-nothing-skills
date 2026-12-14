@@ -116,6 +116,14 @@ def do_check(root: Path, baseline: Path) -> dict:
         findings.append({"kind": "new-trust-file", "file": rel,
                          "severity": "suspicious",
                          "detail": "trust surface appeared since baseline"})
+    if not known:
+        findings.append({"kind": "empty-baseline", "file": "-",
+                         "severity": "suspicious",
+                         "detail": "baseline tracks zero files — init "
+                                   "found no trust surfaces; add --file"})
+        return {"verdict": "EMPTY-BASELINE", "exit_code": 2,
+                "changed": changed, "missing": missing,
+                "suspicious": suspicious, "findings": findings}
     if suspicious:
         verdict, code = "QUARANTINE", 3
     elif changed or missing:

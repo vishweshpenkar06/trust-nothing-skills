@@ -65,5 +65,15 @@ class MemoryGuardTests(unittest.TestCase):
             self.assertEqual(do_check(root, bl)["exit_code"], 0)
 
 
+    def test_empty_baseline_flagged(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            bl = root / ".memory-baseline.json"
+            do_init(root, bl, None)  # no trust files exist here
+            r = do_check(root, bl)
+            self.assertEqual(r["exit_code"], 2)
+            self.assertEqual(r["verdict"], "EMPTY-BASELINE")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
