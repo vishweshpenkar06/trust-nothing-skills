@@ -4,6 +4,18 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## show-your-work — [1.0.0]
+
+### Added
+- Proof-before-done skill: read-before/re-read-after discipline, evidence
+  ladder, DONE/PARTIAL/UNVERIFIED/BLOCKED claim table, baseline numbers rule
+- `scripts/check_proof.py` summary linter: claim-without-evidence,
+  contradicted-claim, files-not-reported (cross-checked vs real diff),
+  missing command/status/not-checked warnings; unfenced-evidence support;
+  report-file self-exclusion; 9 unit tests
+- `references/proof-template.md`, `references/examples.md` (good vs bad
+  summaries), `scripts/demo.py`, 5 eval scenarios; CI now runs its demo
+
 ## pack — validator + CI
 
 ### Added

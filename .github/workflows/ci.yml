@@ -24,3 +24,4 @@ jobs:
         run: |
           python .agents/skills/dont-touch-the-tests/scripts/demo.py
           python .agents/skills/stay-in-lane/scripts/demo.py
+          python .agents/skills/show-your-work/scripts/demo.py
