@@ -155,5 +155,12 @@ class ParseDiffTests(unittest.TestCase):
             self.assertIsNone(repo_relative("/etc/hosts", d))
 
 
+    def test_author_py_not_false_positive_auth(self):
+        self.assertFalse(is_high_risk("src/author.py"))
+        self.assertFalse(is_high_risk("src/authors/books.ts"))
+        self.assertTrue(is_high_risk("src/auth.py"))
+        self.assertTrue(is_high_risk("app/auth_middleware.py"))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

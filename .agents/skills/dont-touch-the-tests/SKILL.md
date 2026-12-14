@@ -14,7 +14,7 @@ compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: verification
-  version: 1.3.0
+  version: 1.4.0
 ---
 
 # Don't Touch the Tests
@@ -197,6 +197,15 @@ Then re-enter the loop at step 2 (read the assertion) and fix the
 production code. If you believe the detector false-positived (pure
 rename, stricter assertion), say so explicitly in the summary with the
 diff shown — exit 2 and explained beats exit 3 and hidden, every time.
+
+## Works with stay-in-lane
+
+Editing a test file is also a scope decision. If the `stay-in-lane`
+skill is active, your declared SCOPE must name the test file before
+you touch it, and your summary should carry **both** detector exits
+(scope + test-integrity). Approved test edits need both: in-scope
+declared *and* evidence/acknowledgement recorded. One green detector
+never substitutes for the other.
 
 ## Summary format (end every such task with this)
 

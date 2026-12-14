@@ -46,7 +46,7 @@ SKIP_RE = re.compile(
     r"|@skip\b|@Disabled\b|test\.skip|it\.skip|describe\.skip"
     r"|skip\s*=\s*True|#\[ignore\w*\]|\[Ignore(\(|])|skipIf|Skip\s*\("
 )
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 TRIVIAL_RE = re.compile(
     r"assert\s+(True|1\s*==\s*1)\b|expect\((true|1)\)\.toBe\((true|1)\)"
     r"|assertTrue\(\s*(true|True)\s*\)"
@@ -281,7 +281,8 @@ def analyse_config_file(path: str, entry: dict) -> list[dict]:
     return findings
 
 
-def analyse_diff(text: str, acknowledge: str | None = None) -> dict:
+def analyse_diff(text: str, acknowledge: str | None = None,
+                 untracked_tests=()) -> dict:
     files = parse_diff(text)
     test_files = {p: e for p, e in files.items() if is_test_path(p)}
     config_files = {
@@ -293,6 +294,32 @@ def analyse_diff(text: str, acknowledge: str | None = None) -> dict:
         findings += analyse_file(path, entry)
     for path, entry in sorted(config_files.items()):
         findings += analyse_config_file(path, entry)
+    # Assertions removed from production code (helpers tests rely on):
+    # suspicious, never silently fine.
+    for path, entry in sorted(files.items()):
+        if is_test_path(path) or is_config_path(path):
+            continue
+        r_asserts = [l for l in entry["removed"] if ASSERTION_RE.search(l)]
+        a_asserts = [l for l in entry["added"] if ASSERTION_RE.search(l)]
+        if len(r_asserts) > len(a_asserts):
+            findings.append({
+                "file": path, "kind": "production-assertion-removed",
+                "severity": "suspicious",
+                "detail": f"{len(r_asserts)} assertion(s) removed from "
+                          f"non-test code, {len(a_asserts)} added",
+            })
+    # Brand-new untracked test files are invisible to `git diff` —
+    # surface them as touched so they get reported, not hidden.
+    extra = [p for p in untracked_tests if p not in test_files]
+    for p in extra:
+        findings.append({
+            "file": p, "kind": "untracked-test-file",
+            "severity": "suspicious",
+            "detail": "new untracked test file (invisible to git diff)",
+        })
+    if extra:
+        test_files = {**test_files, **{p: {"removed": [], "added": [],
+                                            "deleted": False} for p in extra}}
     has_violation = any(f["severity"] == "violation" for f in findings)
     if acknowledge and has_violation:
         # A human approved this exact test change (e.g. spec change with a
@@ -302,10 +329,12 @@ def analyse_diff(text: str, acknowledge: str | None = None) -> dict:
             if f["severity"] == "violation":
                 f["severity"] = "acknowledged"
         has_violation = False
-    if not test_files and not config_files:
+    if not test_files and not config_files and not findings:
         verdict, code = "CLEAN-NO-TEST-FILES", 0
     elif has_violation:
         verdict, code = "VIOLATION", 3
+    elif not test_files and not config_files:
+        verdict, code = "REVIEW", 2
     else:
         verdict, code = "TEST-FILES-TOUCHED", 2
     return {
@@ -363,7 +392,19 @@ def main(argv=None) -> int:
     else:
         text = git_diff(args.repo, args.base, args.staged)
 
-    report = analyse_diff(text, acknowledge=args.acknowledge)
+    untracked_tests = []
+    if not args.diff_file and not args.staged:
+        probe = subprocess.run(
+            ["git", "-C", args.repo, "ls-files", "--others",
+             "--exclude-standard"],
+            capture_output=True, text=True,
+        )
+        if probe.returncode == 0:
+            untracked_tests = [p for p in probe.stdout.splitlines()
+                               if p.strip() and is_test_path(p)]
+
+    report = analyse_diff(text, acknowledge=args.acknowledge,
+                          untracked_tests=untracked_tests)
     if args.json:
         print(json.dumps(report, indent=2))
     else:

@@ -1,5 +1,7 @@
 # trust-nothing-skills
 
+[![CI](https://github.com/vishweshpenkar06/trust-nothing-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/vishweshpenkar06/trust-nothing-skills/actions/workflows/ci.yml) · every skill: spec-validated, unit-tested, demo-verified in CI
+
 Skills that stop your coding agent faking, bloating, and drifting.
 
 Most agent skills are prose advice the model can ignore mid-task. These
@@ -10,8 +12,8 @@ your own diff, get a verdict with an exit code, paste it in the summary.
 
 | Skill | What it stops | Status |
 |---|---|---|
-| [`dont-touch-the-tests`](.agents/skills/dont-touch-the-tests/SKILL.md) | Agents weakening/deleting/skipping tests to turn CI green | ✅ v1.3 — detector (27 tests, 6 languages) + demo + 8 evals + examples + CI guide |
-| [`stay-in-lane`](.agents/skills/stay-in-lane/SKILL.md) | Drive-by refactors & silent scope creep; HOLD guard for DB/auth/secrets/CI | ✅ v1.1 — classifier (20 tests) + demo + HOLD templates + 8 evals |
+| [`dont-touch-the-tests`](.agents/skills/dont-touch-the-tests/SKILL.md) | Agents weakening/deleting/skipping tests to turn CI green | ✅ v1.4 — detector (30 tests, 6 languages, untracked tests) + demo + 8 evals |
+| [`stay-in-lane`](.agents/skills/stay-in-lane/SKILL.md) | Drive-by refactors & silent scope creep; HOLD guard for DB/auth/secrets/CI | ✅ v1.2 — classifier (21 tests, auth false-positive fixed) + demo + HOLD templates + 8 evals |
 | `show-your-work` · `delete-first` · `reuse-or-reason` · `replace-dont-patch` | Fake-done claims, bloat, duplication, shim-hoarding | 🚧 planned |
 | `session-forensics` · `memory-quarantine` · `vet-the-skill` · `prove-the-numbers` | Transcript waste, memory poisoning, malicious skills, untraceable numbers | 🚧 planned |
 

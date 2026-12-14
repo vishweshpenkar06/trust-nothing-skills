@@ -25,16 +25,18 @@ import json
 import subprocess
 import sys
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 # fnmatch patterns (matched against full path and basename).
 HIGH_RISK_PATTERNS = [
     # DB schema / migrations
     "*/migrations/*", "migrations/*", "*.sql", "schema.prisma",
     "*/schema.prisma", "*/schema.rb",
-    # Auth / identity
-    "auth/*", "*/auth/*", "*session*", "*permission*", "*auth*",
-    "*login*", "*oauth*", "*middleware*",
+    # Auth / identity (pattern-careful: bare *auth* also matches
+    # "author.py" — anchor on extensions/dirs instead)
+    "auth/*", "*/auth/*", "*session*", "*permission*",
+    "*auth.py", "*auth.ts", "*auth.js", "*auth.go", "*auth.rb",
+    "*_auth*", "auth_*", "*login*", "*oauth*", "*middleware*",
     # Secrets
     ".env", ".env.*", ".envrc", "*.pem", "*.key", "*secret*", "*credential*",
     "secrets/*", "*/secrets/*", ".aws/*", "*/.aws/*", ".ssh/*", "*/.ssh/*",

@@ -1,0 +1,61 @@
+"""Unit tests for scripts/validate_skills.py (stdlib unittest)."""
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+from validate_skills import parse_frontmatter, validate_skill  # noqa: E402,F401  # type: ignore[import-not-found]
+
+
+def make_skill(root: Path, name="demo-skill", desc="Use when testing.",
+               body="Scripts live in scripts/x.py.", folder=None):
+    folder = folder or name
+    d = root / ".agents" / "skills" / folder
+    (d / "scripts").mkdir(parents=True)
+    (d / "scripts" / "x.py").write_text("# x\n")
+    (d / "SKILL.md").write_text(
+        f"---\nname: {name}\ndescription: >-\n  {desc}\nlicense: MIT\n---\n\n# Demo\n\n{body}\n"
+    )
+    return d / "SKILL.md"
+
+
+class ValidatorTests(unittest.TestCase):
+    def test_valid_skill_passes(self):
+        with tempfile.TemporaryDirectory() as td:
+            md = make_skill(Path(td))
+            self.assertEqual(validate_skill(md, Path(td)), [])
+
+    def test_name_folder_mismatch_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            md = make_skill(Path(td), name="other-name", folder="demo-skill")
+            errs = validate_skill(md, Path(td))
+            self.assertTrue(any("!=" in e for e in errs))
+
+    def test_bad_name_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            md = make_skill(Path(td), name="Bad_Name", folder="Bad_Name")
+            errs = validate_skill(md, Path(td))
+            self.assertTrue(any("fails" in e for e in errs))
+
+    def test_missing_ref_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            md = make_skill(Path(td), body="See references/nope.md please.")
+            errs = validate_skill(md, Path(td))
+            self.assertTrue(any("references/nope.md" in e for e in errs))
+
+    def test_long_description_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            md = make_skill(Path(td), desc="x" * 1100)
+            errs = validate_skill(md, Path(td))
+            self.assertTrue(any("description length" in e for e in errs))
+
+    def test_frontmatter_block_scalar(self):
+        fm = parse_frontmatter("---\nname: demo\ndescription: >-\n  Line one\n  line two\n---\nbody")
+        self.assertEqual(fm["name"], "demo")
+        self.assertEqual(fm["description"], "Line one line two")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

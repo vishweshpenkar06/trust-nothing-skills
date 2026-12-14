@@ -4,6 +4,29 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## pack — validator + CI
+
+### Added
+- `scripts/validate_skills.py`: spec gate for every skill (name/folder,
+  description length, <500 lines, referenced paths exist, LICENSE) with
+  `--run-tests` executing each skill's suite; 6 unit tests
+- `.github/workflows/ci.yml`: validate + run all tests + both demos on
+  Python 3.10–3.12 for every push/PR
+
+## stay-in-lane — [1.2.0]
+
+### Fixed
+- `*auth*` high-risk glob false-positived on `author.py` /
+  `authors/` — patterns now anchored (`*auth.py`, `*_auth*`, `auth_*`, …)
+  with regression tests
+
+## dont-touch-the-tests — [1.4.0]
+
+### Added
+- Untracked new test files surface in the report (invisible to git diff)
+- Assertions removed from production (non-test) code flagged suspicious
+- Verdict REVIEW (exit 2) when findings exist but no test files touched
+
 ## stay-in-lane — [1.1.0]
 
 ### Added

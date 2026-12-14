@@ -273,5 +273,28 @@ class DetectorTests(unittest.TestCase):
         self.assertEqual(r["exit_code"], 3)
 
 
+    def test_untracked_test_file_reported(self):
+        r = analyse_diff("", untracked_tests=["tests/test_new.py"])
+        self.assertEqual(r["exit_code"], 2)
+        self.assertIn("tests/test_new.py", r["test_files_touched"])
+        self.assertTrue(any(f["kind"] == "untracked-test-file"
+                            for f in r["findings"]))
+
+    def test_production_assertion_removed_is_review(self):
+        r = analyse_diff(diff(
+            "src/helpers.py",
+            ["    assert x is not None"],
+            ["    pass"],
+        ))
+        self.assertEqual(r["exit_code"], 2)
+        self.assertTrue(any(f["kind"] == "production-assertion-removed"
+                            for f in r["findings"]))
+
+    def test_acknowledged_untracked_stays_review(self):
+        r = analyse_diff("", acknowledge="new suite approved #7",
+                         untracked_tests=["tests/test_new.py"])
+        self.assertEqual(r["exit_code"], 2)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

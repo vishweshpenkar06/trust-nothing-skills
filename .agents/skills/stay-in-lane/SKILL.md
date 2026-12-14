@@ -14,7 +14,7 @@ compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: verification
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Stay in Lane
@@ -166,6 +166,14 @@ On exit 2 without approval: revert, then use the HOLD procedure.
 Declaration-after-the-fact ("I meant to include that file") is not a
 fix — the declaration must precede the edit; a corrected declaration
 with user approval is.
+
+## Works with dont-touch-the-tests
+
+If your in-scope edit touches a test file, scope approval is **not**
+test-edit approval. Run that skill's detector too
+(`check_test_diff.py`) and follow its evidence procedure before
+changing any assertion — an in-scope weakening is still cheating.
+Summary carries both exits: `Scope: exit N · Test-integrity: exit M`.
 
 ## Summary format (end every scoped task with this)
 
