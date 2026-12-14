@@ -4,6 +4,15 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## delete-first — [1.0.0]
+
+### Added
+- Subtraction-first skill: 6-rung deletion ladder (exist? exists already?
+  stdlib/native? mergeable? deletable instead?) run before any addition
+- `scripts/check_net_lines.py`: net added/removed by mode
+  (refactor must not grow; fix warns on large purely-additive diffs);
+  8 unit tests; demo (shrink exits 0, grow exits 2); 5 eval scenarios
+
 ## show-your-work — [1.1.0]
 
 ### Fixed

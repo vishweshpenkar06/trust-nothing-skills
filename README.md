@@ -15,7 +15,8 @@ your own diff, get a verdict with an exit code, paste it in the summary.
 | [`dont-touch-the-tests`](.agents/skills/dont-touch-the-tests/SKILL.md) | Agents weakening/deleting/skipping tests to turn CI green | ✅ v1.4 — detector (30 tests, 6 languages, untracked tests) + demo + 8 evals |
 | [`stay-in-lane`](.agents/skills/stay-in-lane/SKILL.md) | Drive-by refactors & silent scope creep; HOLD guard for DB/auth/secrets/CI | ✅ v1.2 — classifier (21 tests, auth false-positive fixed) + demo + HOLD templates + 8 evals |
 | [`show-your-work`](.agents/skills/show-your-work/SKILL.md) | Fake-done claims unsupported by evidence | ✅ v1.1 — report linter (13 tests, --strict) + demo + proof template + 5 evals |
-| `delete-first` · `reuse-or-reason` · `replace-dont-patch` | Bloat, duplication, shim-hoarding | 🚧 planned |
+| [`delete-first`](.agents/skills/delete-first/SKILL.md) | Bloat: additions where deletion/reuse suffices | ✅ v1.0 — net-line detector (8 tests) + deletion ladder + 5 evals |
+| `reuse-or-reason` · `replace-dont-patch` | Duplication, shim-hoarding | 🚧 planned |
 | `session-forensics` · `memory-quarantine` · `vet-the-skill` · `prove-the-numbers` | Transcript waste, memory poisoning, malicious skills, untraceable numbers | 🚧 planned |
 
 ## Hero: dont-touch-the-tests
@@ -109,6 +110,7 @@ python3 .agents/skills/show-your-work/scripts/demo.py             # exit 3 / 3 /
 npx skills add vishweshpenkar06/trust-nothing-skills --skill dont-touch-the-tests
 npx skills add vishweshpenkar06/trust-nothing-skills --skill stay-in-lane
 npx skills add vishweshpenkar06/trust-nothing-skills --skill show-your-work
+npx skills add vishweshpenkar06/trust-nothing-skills --skill delete-first
 ```
 
 Or manually: copy/symlink `.agents/skills/dont-touch-the-tests` into
