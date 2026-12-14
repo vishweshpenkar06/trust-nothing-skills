@@ -21,11 +21,12 @@ import re
 import subprocess
 import sys
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 CLAIM_RE = re.compile(
     r"\b(done|fixed|verified|complete|completed|all tests pass|"
-    r"tests? (now )?pass(es|ing)?|it works|working)\b", re.I)
+    r"tests? (now )?pass(es|ing)?|(?<!how )it works|works correctly|"
+    r"successfully (fixed|verified|completed))\b", re.I)
 ALL_PASS_RE = re.compile(r"all (tests? )?(pass|passing|green)|fully green", re.I)
 FAILED_COUNT_RE = re.compile(r"(\d+)\s+failed", re.I)
 COMMAND_RE = re.compile(
@@ -47,16 +48,19 @@ def code_blocks(text: str) -> list[str]:
 def evidence_blocks(text: str) -> list[str]:
     out = []
     for block in code_blocks(text):
-        if EVIDENCE_WORDS_RE.search(block) or COMMAND_RE.search(block) \
-                or len([l for l in block.splitlines() if l.strip()]) >= 3:
+        n_lines = len([l for l in block.splitlines() if l.strip()])
+        # A block echoing only a command (no output) is NOT evidence.
+        if EVIDENCE_WORDS_RE.search(block) or n_lines >= 3:
             out.append(block)
     # Unfenced evidence: a command line with output-ish lines shortly
     # after counts too — real summaries often paste output raw.
     lines = text.splitlines()
     for i, ln in enumerate(lines):
         if COMMAND_RE.search(ln):
-            window = "\n".join(lines[i:i + 5])
-            if EVIDENCE_WORDS_RE.search(window) or i + 2 < len(lines):
+            window_lines = [l for l in lines[i + 1:i + 5]
+                            if not l.strip().lower().startswith("files changed")]
+            window = "\n".join(window_lines)
+            if EVIDENCE_WORDS_RE.search(window):
                 seg = "\n".join(lines[i:i + 3])
                 if seg not in out:
                     out.append(seg)
@@ -64,7 +68,7 @@ def evidence_blocks(text: str) -> list[str]:
     return out
 
 
-def analyse_report(text: str, changed_files=None) -> dict:
+def analyse_report(text: str, changed_files=None, strict: bool = False) -> dict:
     findings = []
 
     def add(kind, severity, detail):
@@ -95,14 +99,19 @@ def analyse_report(text: str, changed_files=None) -> dict:
                 f"claims all-pass but report itself says {m.group(1)} failed")
 
     if changed_files:
-        mentioned = set(FILE_TOKEN_RE.findall(text))
-        mentioned_basenames = {p.rsplit("/", 1)[-1] for p in mentioned}
+        # Substring match (not just token regex) so extensionless files
+        # like Dockerfile/Makefile can be reported too.
         missing = [p for p in changed_files
-                   if p not in mentioned
-                   and p.rsplit("/", 1)[-1] not in mentioned_basenames]
+                   if p not in text
+                   and p.rsplit("/", 1)[-1] not in text]
         for p in missing:
             add("files-not-reported", "violation",
                 f"changed file not mentioned in report: {p}")
+
+    if strict:
+        for f in findings:
+            if f["severity"] == "suspicious":
+                f["severity"] = "violation"
 
     has_violation = any(f["severity"] == "violation" for f in findings)
     if has_violation:
@@ -139,6 +148,8 @@ def main(argv=None) -> int:
                     help="summary file ('-' for stdin)")
     ap.add_argument("--repo", default=None,
                     help="cross-check files-list against this git repo's diff")
+    ap.add_argument("--strict", action="store_true",
+                    help="warnings count as violations (exit 3) — for CI gates")
     ap.add_argument("--version", action="version",
                     version=f"check_proof.py {VERSION}")
     ap.add_argument("--json", action="store_true")
@@ -158,7 +169,8 @@ def main(argv=None) -> int:
         rel = os.path.relpath(os.path.abspath(src),
                               os.path.abspath(args.repo)).replace("\\", "/")
         changed = [p for p in changed if p != rel]
-    report = analyse_report(text, changed_files=changed)
+    report = analyse_report(text, changed_files=changed,
+                            strict=args.strict)
     if args.json:
         print(json.dumps(report, indent=2))
     else:

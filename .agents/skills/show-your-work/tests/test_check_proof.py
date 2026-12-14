@@ -88,5 +88,37 @@ Not checked: everything else.
                             for f in r["findings"]))
 
 
+    def test_echoed_command_without_output_is_not_evidence(self):
+        text = """Fixed it. DONE.
+
+$ pytest tests/test_checkout.py -q
+
+Files changed: src/pricing.py
+Not checked: everything else.
+"""
+        r = analyse_report(text)
+        self.assertEqual(r["exit_code"], 3)
+        self.assertTrue(any(f["kind"] == "claim-without-evidence"
+                            for f in r["findings"]))
+
+    def test_discussion_how_it_works_is_not_a_claim(self):
+        text = ("Here is how it works: the cache key includes the "
+                "tenant id.\nNot checked: nothing implemented.\n")
+        r = analyse_report(text)
+        self.assertEqual(r["exit_code"], 0, r["findings"])
+
+    def test_extensionless_file_can_be_reported(self):
+        text = GOOD.replace("src/pricing.py", "Dockerfile")
+        r = analyse_report(text, changed_files=["Dockerfile"])
+        self.assertEqual(r["exit_code"], 0, r["findings"])
+
+    def test_strict_upgrades_warnings_to_violations(self):
+        text = GOOD.replace("Not checked: full suite; mobile layout.\n", "")
+        plain = analyse_report(text)
+        strict = analyse_report(text, strict=True)
+        self.assertEqual(plain["exit_code"], 2)
+        self.assertEqual(strict["exit_code"], 3)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

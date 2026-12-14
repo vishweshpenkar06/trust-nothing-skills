@@ -14,7 +14,7 @@ your own diff, get a verdict with an exit code, paste it in the summary.
 |---|---|---|
 | [`dont-touch-the-tests`](.agents/skills/dont-touch-the-tests/SKILL.md) | Agents weakening/deleting/skipping tests to turn CI green | ✅ v1.4 — detector (30 tests, 6 languages, untracked tests) + demo + 8 evals |
 | [`stay-in-lane`](.agents/skills/stay-in-lane/SKILL.md) | Drive-by refactors & silent scope creep; HOLD guard for DB/auth/secrets/CI | ✅ v1.2 — classifier (21 tests, auth false-positive fixed) + demo + HOLD templates + 8 evals |
-| [`show-your-work`](.agents/skills/show-your-work/SKILL.md) | Fake-done claims unsupported by evidence | ✅ v1.0 — report linter (9 tests) + demo + proof template + 5 evals |
+| [`show-your-work`](.agents/skills/show-your-work/SKILL.md) | Fake-done claims unsupported by evidence | ✅ v1.1 — report linter (13 tests, --strict) + demo + proof template + 5 evals |
 | `delete-first` · `reuse-or-reason` · `replace-dont-patch` | Bloat, duplication, shim-hoarding | 🚧 planned |
 | `session-forensics` · `memory-quarantine` · `vet-the-skill` · `prove-the-numbers` | Transcript waste, memory poisoning, malicious skills, untraceable numbers | 🚧 planned |
 

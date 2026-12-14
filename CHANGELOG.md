@@ -4,6 +4,21 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## show-your-work — [1.1.0]
+
+### Fixed
+- Echoed command with no output after it no longer counts as evidence
+  (unfenced and fenced paths tightened; "Files changed:" lines excluded
+  from the output window)
+- Extensionless files (Dockerfile, Makefile) now match the changed-files
+  cross-check via substring matching
+- "how it works" explanations no longer trigger completion-claim violations
+
+### Added
+- `--strict` mode: warnings become violations (exit 3) for CI gates
+- Proportionality rule, UI/screenshot evidence standard, and
+  anti-cherry-picking rule in SKILL.md; demo scenario 4 (echo-only)
+
 ## show-your-work — [1.0.0]
 
 ### Added

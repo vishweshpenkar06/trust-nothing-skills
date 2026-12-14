@@ -14,7 +14,7 @@ compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: verification
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Show Your Work
@@ -79,6 +79,24 @@ Numbers must agree with pasted output: if the paste says
 `1 failed, 46 passed`, your table may not say "all tests pass".
 Counts, file lists, and exit codes are copied, never composed.
 
+**Paste whole outputs, not highlights.** Cherry-picking the green
+lines and omitting the failure below them is fabrication by editing.
+Quote the output block complete (truncate only with an explicit
+`…` and a reason). The linter cross-checks changed files against the
+real diff — a selective summary gets caught there too.
+
+**UI claims need visual evidence.** For anything rendered: screenshot
+path, accessibility-tree dump, or browser command output (URL, status,
+element text) — "looks right" is UNVERIFIED by definition. State the
+viewport/device actually checked; untested breakpoints go in
+Not checked.
+
+**Proof scales with risk** (don't bureaucratise a typo):
+docs/comment-only change → diff quote is rung-appropriate evidence;
+behaviour change → command output required; money/auth/data-loss
+surface → output *and* before/after pair. Tiny task, tiny proof —
+but never zero proof.
+
 ## Status honesty
 
 - **DONE** — evidence at rung 1–3 attached.
@@ -101,7 +119,14 @@ Before sending the summary, lint it:
 DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode \
   -name check_proof.py 2>/dev/null | head -1)"
 python3 "$DETECTOR" --report summary.md --repo .   # or pipe: cat summary.md | python3 "$DETECTOR" -
+python3 "$DETECTOR" --report summary.md --repo . --strict   # CI: warnings fail too
 ```
+
+An echoed command with **no output after it is not evidence** — the
+linter requires output-like content under each command it credits.
+And never paste the report *from inside* the repo diff you are
+linting without expecting the linter to flag it: your own
+`summary.md` is excluded automatically, other stray files are not.
 
 Exit codes: `0` = evidence complete and files-list matches the real
 diff · `2` = warnings (missing elements — fix or explicitly justify) ·

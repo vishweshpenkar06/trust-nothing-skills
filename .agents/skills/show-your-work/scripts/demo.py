@@ -68,9 +68,17 @@ def main() -> int:
                        capture_output=True)
         Path("src/pricing.py").write_text("def total():\n    return 110  # tax\n")
 
+        ECHO_ONLY = """Fixed it. DONE.
+
+$ pytest tests/test_checkout.py -q
+
+Files changed: src/pricing.py
+Not checked: everything else.
+"""
         for title, body, expect in [
             ("CLAIM-ONLY: success asserted, zero evidence", BAD, 3),
             ("CONTRADICTED: paste says 1 failed", CONTRADICTED, 3),
+            ("ECHO-ONLY: command shown, no output after it", ECHO_ONLY, 3),
             ("PROOF-BACKED: command + output + files + honesty", GOOD, 0),
         ]:
             print(f"\n=== {title} (expected exit {expect}) ===")
