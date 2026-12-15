@@ -21,6 +21,7 @@
 </p>
 
 <p align="center">
+  <a href="https://vishweshpenkar06.github.io/trust-nothing-skills/"><strong>Website</strong></a> ·
   <a href="#install-30-second-setup"><strong>Install</strong></a> ·
   <a href="#why-these-skills-exist"><strong>Why</strong></a> ·
   <a href="#before--after"><strong>Before / after</strong></a> ·
@@ -204,7 +205,10 @@ Pack-wide exit convention (per-skill meanings vary slightly — each
 skill's section is exact): **`0` clean · `2` review-me · `3` violation**.
 Exit 2 is not failure: it means a human/agent must look, which is
 where judgement belongs. Exit 3 is for patterns unambiguous enough
-to block on — including in CI.
+to block on — including in CI. With the plugin/hooks installed
+(Phase 3), SessionStart injects the router and PreToolUse blocks
+violation-grade edits automatically — fail-open, opt-out via
+`TRUST_NOTHING_DISABLE=1`.
 
 ---
 
@@ -221,6 +225,15 @@ npx skills add vishweshpenkar06/trust-nothing-skills
 ```
 
 The installer lets you choose skills. To take just one hero:
+
+**Claude Code (plugin, auto-updates):**
+`/plugin marketplace add vishweshpenkar06/trust-nothing-skills` then
+`/plugin install trust-nothing-skills@trust-nothing-skills` (two prompts).
+
+**Codex:** `codex plugin marketplace add vishweshpenkar06/trust-nothing-skills`
++ `codex plugin add trust-nothing-skills@trust-nothing-skills`, then trust hooks via `/hooks`.
+
+**Any agent (skills.sh):**
 
 ```bash
 npx skills add vishweshpenkar06/trust-nothing-skills --skill dont-touch-the-tests
@@ -571,6 +584,22 @@ Approved exceptions are recorded, never hidden:
 
 ---
 
+## Benchmark (detector-level, honest)
+
+```bash
+python3 benchmarks/run_benchmarks.py
+# caught 10/10 planted violations · controls clean 4/4 · trigger audit 10/10
+```
+
+Planted violations across 7 detectors (weakened/deleted assertions,
+drive-by edits, shims, net-positive refactors, claim-only and
+contradicted summaries, gated DELETE, silent sum drift, polling
+loops) are all caught; clean controls pass. This measures the
+**detectors**, not agent efficacy — agent benchmarks need model runs
+and are documented (not run by default) in
+[HONEST-NUMBERS.md](docs/HONEST-NUMBERS.md), caveats included.
+No efficacy percentages are claimed anywhere in this README.
+
 ## Verification & CI
 
 This pack is itself guarded, so its claims are checkable:
@@ -669,6 +698,7 @@ appreciated; issues with reproductions even more.
 <a href="#the-10-skills">Skills</a> ·
 <a href="#verification--ci">Proof</a> ·
 <a href="./CONTRIBUTING.md">Contributing</a> ·
+<a href="https://vishweshpenkar06.github.io/trust-nothing-skills/">Website</a> ·
 <a href="./CHANGELOG.md">Changelog</a> ·
 <a href="https://github.com/vishweshpenkar06/trust-nothing-skills/issues">Issues</a>
 </sub>

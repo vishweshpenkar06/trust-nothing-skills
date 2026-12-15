@@ -4,6 +4,14 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## Phase 6 — README v-max
+
+- Benchmark section with real Phase-4 results + caveats, linking
+  docs/HONEST-NUMBERS.md (no efficacy claims made)
+- Plugin install routes (Claude marketplace two prompts, Codex) at
+  the top of Install; website link in hero nav and footer
+- Auto-wiring (hooks) described in How it works
+
 ## Phase 5 — website (zero-build, GitHub Pages)
 
 - `scripts/build_site.py` generates the whole site from SKILL.md
