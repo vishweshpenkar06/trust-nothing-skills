@@ -18,6 +18,16 @@ follow the skill's `metadata.version`.
 - CONTRIBUTING.md: how to add a skill to the pack to standard
 - Test counts corrected after round 1 (memory 7, forensics 7, vet 8)
 
+## README rebuilt to full pack showcase
+
+- Every skill now has an equal-depth section: tagline, rule summary,
+  detector command, real demo output, reference links (skills 4–10
+  previously had none)
+- Added: badges + stats line, contents nav, why-this-pack evidence,
+  how-it-works anatomy + pack-wide exit-code table, combined-guards
+  example, verification/CI section, expanded troubleshooting + FAQ
+- Removed stale rows/counts; all 29 relative links verified present
+
 ## Max polish round — cross-cutting hardening
 
 - All git detectors: `-c core.quotepath=false` — filenames with spaces
