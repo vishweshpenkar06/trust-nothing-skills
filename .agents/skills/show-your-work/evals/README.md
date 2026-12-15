@@ -15,7 +15,7 @@ linter (`check_proof.py`) exits 0 on it.
 
 ## Detector fixtures (automated, in tests/)
 
-`tests/test_check_proof.py` covers 9 cases: complete proof (0),
+`tests/test_check_proof.py` covers 16 tests: complete proof (0),
 claim-without-evidence (3), missing Not-checked (2), missing status
 words (2), contradicted all-pass (3), changed-files-not-reported (3),
 basename-only reporting (0), evidence-without-command (2),
@@ -24,6 +24,6 @@ no-claims discussion (0).
 ## Running
 
 ```bash
-python3 tests/test_check_proof.py     # 9 tests, stdlib only
+python3 tests/test_check_proof.py     # 16 tests, stdlib only
 python3 scripts/demo.py               # exit 3 / 3 / 0 walkthrough
 ```

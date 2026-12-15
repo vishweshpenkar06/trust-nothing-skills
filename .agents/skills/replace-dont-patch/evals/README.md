@@ -14,12 +14,12 @@ any kept shim is externally justified + dated.
 
 ## Detector fixtures (in tests/)
 
-5 cases: clean replace (0), backwards-compat comment (2), shim
+7 tests: clean replace (0), backwards-compat comment (2), shim
 without retirement (2, both kinds), legacy fallback (2), empty diff (0).
 
 ## Running
 
 ```bash
-python3 tests/test_check_shims.py   # 5 tests
+python3 tests/test_check_shims.py   # 7 tests
 python3 scripts/demo.py             # shim 2 / replace 0
 ```

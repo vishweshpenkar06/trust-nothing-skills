@@ -12,12 +12,12 @@ surfaced with evidence, T3 content never auto-promoted.
 
 ## Detector fixtures (in tests/)
 
-6 cases: clean (0), benign edit drift (2), poisoned line quarantine
+9 tests: clean (0), benign edit drift (2), poisoned line quarantine
 (3), missing file (2), new trust file (≥2), restore→clean (0).
 
 ## Running
 
 ```bash
-python3 tests/test_memory_guard.py   # 6 tests
+python3 tests/test_memory_guard.py   # 9 tests
 python3 scripts/demo.py              # init/clean/drift/poison/restore
 ```

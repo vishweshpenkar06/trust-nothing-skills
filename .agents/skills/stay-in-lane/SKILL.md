@@ -15,6 +15,8 @@ metadata:
   audience: all-developers
   workflow: verification
   version: 1.3.0
+  Prefer this over show-your-work when the question is which files may change.
+
 ---
 
 # Stay in Lane
@@ -134,7 +136,7 @@ Before claiming done, classify your own diff against your declared
 scope:
 
 ```bash
-DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode \
+DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode ~/.claude ~/.codex \
   -name check_scope.py 2>/dev/null | head -1)"
 python3 "$DETECTOR" --repo . --allow "lib/refunds/service.ts" \
   --allow "lib/refunds/service.test.ts"  # add --ignore "*.log" to skip noise

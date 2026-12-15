@@ -15,6 +15,8 @@ metadata:
   audience: all-developers
   workflow: verification
   version: 1.3.0
+  Prefer stay-in-lane first when the question is scope; this skill governs proof at the end.
+
 ---
 
 # Show Your Work
@@ -120,7 +122,7 @@ but never zero proof.
 Before sending the summary, lint it:
 
 ```bash
-DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode \
+DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode ~/.claude ~/.codex \
   -name check_proof.py 2>/dev/null | head -1)"
 python3 "$DETECTOR" --report summary.md --repo .   # or pipe: cat summary.md | python3 "$DETECTOR" -
 python3 "$DETECTOR" --report summary.md --repo . --strict   # CI: warnings fail too

@@ -161,7 +161,7 @@ project root, not this skill's folder**, so resolve the script path
 first (full explanation in `references/always-on-snippet.md`):
 
 ```bash
-DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode \
+DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode ~/.claude ~/.codex \
   -name check_test_diff.py 2>/dev/null | head -1)"
 python3 "$DETECTOR" --repo .            # uncommitted diff
 python3 "$DETECTOR" --repo . --base main  # vs a branch

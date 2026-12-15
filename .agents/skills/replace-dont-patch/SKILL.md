@@ -88,6 +88,17 @@ with parties outside this repo's next commit:
 Even then: the shim is temporary, dated, and summarised as debt with
 a removal trigger. An undated shim is just litter with a excuse.
 
+## Verify yourself (hard-coded, not vibes)
+
+```bash
+DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode ~/.claude ~/.codex \
+  -name check_shims.py 2>/dev/null | head -1)"
+python3 "$DETECTOR" --repo . --base main
+```
+
+Exit `0` = no shim patterns added · `2` = shim patterns found
+(justify with an external contract + sunset date, or unwind).
+
 ## Summary format
 
 ```text

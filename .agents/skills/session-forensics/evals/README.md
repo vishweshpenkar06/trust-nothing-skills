@@ -13,12 +13,12 @@ from memory.
 
 ## Detector fixtures (in tests/)
 
-6 cases: loop detection, healthy clean, repeated reads, token
+11 tests: loop detection, healthy clean, repeated reads, token
 dedup, error+bad-line counting, claim counting.
 
 ## Running
 
 ```bash
-python3 tests/test_session_forensics.py   # 6 tests
+python3 tests/test_session_forensics.py   # 11 tests
 python3 scripts/demo.py                   # looping 2 / healthy 0
 ```

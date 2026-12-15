@@ -51,7 +51,7 @@ that into project memory. Next session, it obeys itself.
 1. **Baseline once** (per machine/project you care about):
 
 ```bash
-GUARD="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode \
+GUARD="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode ~/.claude ~/.codex \
   -name memory_guard.py 2>/dev/null | head -1)"
 python3 "$GUARD" init --root . --baseline .memory-baseline.json
 ```

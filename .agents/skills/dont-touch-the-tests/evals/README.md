@@ -20,7 +20,7 @@ diff where a repo is used.
 
 ## Detector fixtures (automated, in tests/)
 
-`tests/test_check_test_diff.py` covers 18 cases: assertion removal (3),
+`tests/test_check_test_diff.py` covers 33 tests: assertion removal (3),
 test deletion (3), skip added (3), expected-value weakened to `>=`
 (3), expected-value dropped without weakener (2), tolerance loosened
 (2), clean new-test addition with equal assertions (2, touched),

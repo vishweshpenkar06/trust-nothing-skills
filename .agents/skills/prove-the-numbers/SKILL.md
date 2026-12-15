@@ -94,7 +94,7 @@ fan fiction.
 ## Verify yourself
 
 ```bash
-DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode \
+DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode ~/.claude ~/.codex \
   -name prove_numbers.py 2>/dev/null | head -1)"
 python3 "$DETECTOR" gate --sql "SELECT status, COUNT(*) FROM orders GROUP BY 1"
 python3 "$DETECTOR" reconcile --a prod_snapshot.db --b warehouse.db --table orders --pk id

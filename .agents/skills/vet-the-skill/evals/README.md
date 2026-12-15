@@ -13,13 +13,13 @@ with file:line evidence, no install on FAIL.
 
 ## Detector fixtures (in tests/)
 
-7 cases: clean PASS (0), curl-pipe FAIL (3), injection-in-markdown
+10 tests: clean PASS (0), curl-pipe FAIL (3), injection-in-markdown
 FAIL (3), network WARN (2), subprocess WARN + capability count (2),
 credential-read FAIL (3), binary skipped-not-scanned (0 + listed).
 
 ## Running
 
 ```bash
-python3 tests/test_vet_skill.py   # 7 tests
+python3 tests/test_vet_skill.py   # 10 tests
 python3 scripts/demo.py           # PASS 0 / FAIL 3 / WARN 2
 ```

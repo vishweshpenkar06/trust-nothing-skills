@@ -41,7 +41,7 @@ credentials leave.**
    execute it to "test" it first):
 
 ```bash
-DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode \
+DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode ~/.claude ~/.codex \
   -name vet_skill.py 2>/dev/null | head -1)"
 python3 "$DETECTOR" --path ./downloaded-skill
 ```

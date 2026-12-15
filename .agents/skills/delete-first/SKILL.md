@@ -72,7 +72,7 @@ justify, not a default.**
 ## Verify yourself (hard-coded, not vibes)
 
 ```bash
-DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode \
+DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode ~/.claude ~/.codex \
   -name check_net_lines.py 2>/dev/null | head -1)"
 python3 "$DETECTOR" --repo . --mode refactor   # refactor: net line count must not grow
 python3 "$DETECTOR" --repo . --mode fix        # fix: warn on big purely-additive diffs

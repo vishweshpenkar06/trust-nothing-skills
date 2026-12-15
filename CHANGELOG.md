@@ -4,6 +4,17 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## Phase 0 — truth sweep
+
+- Fixed dead README anchors, `itemmdash;` corruption, stale eval
+  test-counts (regenerated from actual suites), CHANGELOG ordering
+- Cited external stats (arXiv/Snyk/OWASP links) per README's own promise
+- CI now runs ALL 10 demos (loop) + validator tests — steps fixed to
+  match what README claims
+- Detector find-paths now include ~/.claude and ~/.codex; missing
+  invocation added to replace-dont-patch; trigger de-overlap language
+  across stay-in-lane / show-your-work / reuse-or-reason
+
 ## Polish round 3 — final audit
 
 - All 10 skill demos re-run green; pack secret-scan clean

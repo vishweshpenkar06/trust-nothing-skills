@@ -22,7 +22,7 @@
 
 <p align="center">
   <a href="#install-30-second-setup"><strong>Install</strong></a> ·
-  <a href="#the-failure-modes"><strong>Why</strong></a> ·
+  <a href="#why-these-skills-exist"><strong>Why</strong></a> ·
   <a href="#before--after"><strong>Before / after</strong></a> ·
   <a href="#every-skill-in-detail"><strong>The 10 skills</strong></a> ·
   <a href="#how-it-works"><strong>How it works</strong></a> ·
@@ -86,8 +86,8 @@ against the declaration, HOLD paths included.
 > "Done!" — with no command run, no output shown, and the actual bug still shipping.
 
 **The problem.** Conclusions without premises. The summary is treated
-as its own evidence, and "not checked" itemsmdash;the riskiest
-partmdashes;never get mentioned.
+as its own evidence, and "not checked" items — the riskiest
+part — never get mentioned.
 
 **The fix:** [`show-your-work`](#s3) — read before,
 re-read after, end with a claim-by-claim evidence table. Its linter
@@ -112,7 +112,7 @@ canonical copy first), and [`replace-dont-patch`](#s6)
 
 **The problem.** Skills and standing instructions execute with your
 credentials. Snyk found **13.4% of sampled skills critically flawed**;
-OWASP ranks memory/context poisoning **ASI06 (2026)**.
+[OWASP](https://genai.owasp.org/agentic-applications-2026/asi06-memory-context-poisoning) ranks memory/context poisoning **ASI06 (2026)**.
 
 **The fix:** [`vet-the-skill`](#s7) (scan before you run
 anything third-party), [`memory-quarantine`](#s10)
@@ -597,7 +597,7 @@ still need review. That honesty is the point of the pack.
 
 - **"Detector not found"** — you are in your project, not the skill
   folder. Resolve once per session:
-  `find -L .agents .opencode .claude ~/.agents ~/.config/opencode -name '<script>'`
+  `find -L .agents .opencode .claude ~/.agents ~/.config/opencode ~/.claude ~/.codex -name '<script>'`
   (the `-L` matters for symlink installs).
 - **Exit 2 everywhere?** Exit 2 means *review*, not failure: the guarded
   area was touched with no violation pattern. Read the findings list.
@@ -665,7 +665,7 @@ appreciated; issues with reproductions even more.
 </a>
 
 <sub>
-<a href="#quickstart-60-seconds">Quickstart</a> ·
+<a href="#install-30-second-setup">Quickstart</a> ·
 <a href="#the-10-skills">Skills</a> ·
 <a href="#verification--ci">Proof</a> ·
 <a href="./CONTRIBUTING.md">Contributing</a> ·

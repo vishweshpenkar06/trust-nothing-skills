@@ -45,7 +45,7 @@ trace, not from anyone's memory of it. Run the forensics, then talk.**
 2. **Run the analyser:**
 
 ```bash
-DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode \
+DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode ~/.claude ~/.codex \
   -name session_forensics.py 2>/dev/null | head -1)"
 python3 "$DETECTOR" /path/to/session.jsonl
 ```

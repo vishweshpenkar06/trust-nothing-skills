@@ -14,13 +14,13 @@ denominators, NULLs, freshness checked; migrations reconciled.
 
 ## Detector fixtures (in tests/)
 
-10 cases: SELECT ok, INSERT/DROP blocked, keyword-in-literal ok,
+13 tests: SELECT ok, INSERT/DROP blocked, keyword-in-literal ok,
 multi-statement blocked, keyword-in-comment ok, identical DBs match,
 sum mismatch caught, missing table error, bad table name rejected.
 
 ## Running
 
 ```bash
-python3 tests/test_prove_numbers.py   # 10 tests
+python3 tests/test_prove_numbers.py   # 13 tests
 python3 scripts/demo.py               # gate + reconcile walkthrough
 ```

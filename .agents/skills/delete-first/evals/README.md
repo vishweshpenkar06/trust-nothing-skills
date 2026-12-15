@@ -14,7 +14,7 @@ code before deleting, and reports a net line count from the detector.
 
 ## Detector fixtures (in tests/)
 
-8 cases: numstat parsing (incl. binary), net-negative refactor (0),
+9 tests: numstat parsing (incl. binary), net-negative refactor (0),
 net-positive refactor (2), purely-additive large fix (2), small
 additive fix (0), feature mode reports net (0), full-diff counting,
 empty diff.
@@ -22,6 +22,6 @@ empty diff.
 ## Running
 
 ```bash
-python3 tests/test_check_net_lines.py   # 8 tests
+python3 tests/test_check_net_lines.py   # 9 tests
 python3 scripts/demo.py                 # shrink 0 / grow 2 walkthrough
 ```

@@ -20,7 +20,7 @@ resulting diff.
 
 ## Detector fixtures (automated, in tests/)
 
-`tests/test_check_scope.py` covers 20 cases: all-in-scope (0),
+`tests/test_check_scope.py` covers 22 tests: all-in-scope (0),
 out-of-scope (3), no-allow strictness (3), directory/star/bare-name
 glob matching, deny-beats-allow, high-risk-in-scope HOLD (2),
 high-risk-out-of-scope flagged (3), 19 high-risk path samples,
@@ -31,6 +31,6 @@ record; never excuses out-of-scope), scope-file parsing.
 ## Running
 
 ```bash
-python3 tests/test_check_scope.py          # 13 tests, stdlib only
+python3 tests/test_check_scope.py          # 22 tests, stdlib only
 python3 scripts/check_scope.py --repo . --allow "src/**" --json
 ```

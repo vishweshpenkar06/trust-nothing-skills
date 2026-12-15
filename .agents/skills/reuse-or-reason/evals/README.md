@@ -14,12 +14,12 @@ definition ships with a one-line justification citing the search.
 
 ## Detector fixtures (in tests/)
 
-5 cases: multi-language def extraction, duplicate flagged (exit 2),
+7 tests: multi-language def extraction, duplicate flagged (exit 2),
 unique clean (0), changed-file exclusion, no-defs clean.
 
 ## Running
 
 ```bash
-python3 tests/test_check_new_defs.py   # 5 tests
+python3 tests/test_check_new_defs.py   # 7 tests
 python3 scripts/demo.py                # reinvented 2 / unique 0
 ```

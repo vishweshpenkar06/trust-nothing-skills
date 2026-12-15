@@ -15,6 +15,8 @@ metadata:
   audience: all-developers
   workflow: simplification
   version: 1.2.0
+  If stay-in-lane already declared scope, run this inside it — reuse decides what goes in those files.
+
 ---
 
 # Reuse or Reason
@@ -84,7 +86,7 @@ with paths. If merging *is* the task: merge into the canonical one
 ## Verify yourself (hard-coded, not vibes)
 
 ```bash
-DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode \
+DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode ~/.claude ~/.codex \
   -name check_new_defs.py 2>/dev/null | head -1)"
 python3 "$DETECTOR" --repo . --base main
 # Justify a candidate in your summary file and it counts as acknowledged:
