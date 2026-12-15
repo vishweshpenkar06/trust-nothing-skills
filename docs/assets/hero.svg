@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" role="img" aria-label="Exit code verdicts: 0 clean, 2 review, 3 violation">
+<rect width="720" height="300" fill="#141414"/>
+<rect x="48" y="42" width="624" height="56" fill="#1e1e1e"/>
+<rect x="48" y="42" width="10" height="56" fill="#2e7d32"/>
+<text x="84" y="80" font-family="monospace" font-size="30" fill="#2e7d32">0</text>
+<text x="160" y="80" font-family="monospace" font-size="24" fill="#f5f0e8">CLEAN</text>
+<text x="560" y="80" font-family="monospace" font-size="18" fill="#9a958c">exit 0</text>
+<rect x="48" y="126" width="624" height="56" fill="#1e1e1e"/>
+<rect x="48" y="126" width="10" height="56" fill="#b45309"/>
+<text x="84" y="164" font-family="monospace" font-size="30" fill="#b45309">2</text>
+<text x="160" y="164" font-family="monospace" font-size="24" fill="#f5f0e8">REVIEW</text>
+<text x="560" y="164" font-family="monospace" font-size="18" fill="#9a958c">exit 2</text>
+<rect x="48" y="210" width="624" height="56" fill="#1e1e1e"/>
+<rect x="48" y="210" width="10" height="56" fill="#b91c1c"/>
+<text x="84" y="248" font-family="monospace" font-size="30" fill="#b91c1c">3</text>
+<text x="160" y="248" font-family="monospace" font-size="24" fill="#f5f0e8">VIOLATION</text>
+<text x="560" y="248" font-family="monospace" font-size="18" fill="#9a958c">exit 3</text>
+</svg>

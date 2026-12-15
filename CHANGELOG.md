@@ -4,6 +4,20 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## Phase 5 — website (zero-build, GitHub Pages)
+
+- `scripts/build_site.py` generates the whole site from SKILL.md
+  frontmatter (single source of truth, never hand-duplicated):
+  landing page + 10 per-skill pages + hero.svg verdict graphic
+- Design per taste/impeccable/hallmark synthesis from the user's
+  downloaded libraries: antithesis headline, literal install command
+  in hero with copy button, real terminal output as demo, one
+  ground/ink/accent with verdict colors reserved for exit semantics,
+  no gradients/eyebrows/fake dashboards, reduced-motion support
+- Verified by Playwright screenshots at 1440px and 390px (no overflow,
+  no console errors after inline SVG favicon)
+- `.github/workflows/pages.yml` deploys docs/ on push
+
 ## Phase 4 — benchmark harness + honest numbers
 
 - `benchmarks/run_benchmarks.py`: 10 planted violations + 4 clean

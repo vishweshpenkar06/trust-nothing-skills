@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reuse-or-reason — trust-nothing-skills</title>
+<meta name="description" content="Guard skills for coding agents: detectors that catch faked tests, scope drift, and unsupported done-claims with exit-code verdicts.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141414'/%3E%3Crect x='4' y='6' width='4' height='20' fill='%23b91c1c'/%3E%3Ctext x='12' y='22' font-family='monospace' font-size='14' fill='%23f5f0e8'%3E3%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="wordmark" href="../../index.html">trust-nothing-skills</a>
+  <nav>
+    <a href="../../index.html#skills">Skills</a>
+    <a href="../../index.html#proof">Proof</a>
+    <a href="../../index.html#install">Install</a>
+    <a href="https://github.com/vishweshpenkar06/trust-nothing-skills">GitHub</a>
+  </nav>
+</header>
+<main>
+<p class="crumb"><a href="../index.html#skills">← all skills</a></p>
+<h1>reuse-or-reason</h1>
+<p class="lede">Search-before-write guard: find the existing helper, component, pattern, or service that already does this before creating a new one</p>
+<pre class="terminal" data-ui><code>verdict: DUPLICATE-CANDIDATES (exit 2)
+[suspicious] new `format_price` collides with existing definition(s): lib/money.py</code></pre>
+<h2>Use it</h2>
+<p>Search-before-write guard: find the existing helper, component, pattern, or service that already does this before creating a new one. Use whenever you are about to add a function, class, component, utility, validation, formatting, or state logic — and when the user says you duplicated/reinvented something, or complains about two versions of the same thing. Every new public definition needs a one-line justification. Not for genuinely new domain concepts with no plausible existing counterpart (say so, with the search shown). If stay-in-lane already declared scope, run this inside it — reuse decides what goes in those files.</p>
+<h2>Run the detector</h2>
+<pre class="cmd"><code>python3 .agents/skills/reuse-or-reason/scripts/check_new_defs.py --repo . --base main</code></pre>
+<button class="copybtn" data-copy="check_new_defs.py --repo . --base main">Copy command</button>
+<h2>Exit codes</h2>
+<p><code>0</code> clean · <code>2</code> review (read the findings) · <code>3</code> violation (stop and fix). Full rules: <a href="https://github.com/vishweshpenkar06/trust-nothing-skills/blob/main/.agents/skills/reuse-or-reason/SKILL.md">SKILL.md on GitHub</a>.</p>
+</main>
+<footer>
+  <p><strong>Don’t trust the agent. Trust the exit code.</strong></p>
+  <p><a href="https://github.com/vishweshpenkar06/trust-nothing-skills">github.com/vishweshpenkar06/trust-nothing-skills</a> · MIT · stdlib-only detectors · <a href="../../index.html">home</a></p>
+</footer>
+<script>
+document.querySelectorAll("[data-copy]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    navigator.clipboard.writeText(b.getAttribute("data-copy")).then(function () {
+      var old = b.textContent; b.textContent = "Copied"; setTimeout(function () { b.textContent = old; }, 1600);
+    });
+  });
+});
+</script>
+</body>
+</html>

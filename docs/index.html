@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>trust-nothing-skills — trust-nothing-skills</title>
+<meta name="description" content="Guard skills for coding agents: detectors that catch faked tests, scope drift, and unsupported done-claims with exit-code verdicts.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141414'/%3E%3Crect x='4' y='6' width='4' height='20' fill='%23b91c1c'/%3E%3Ctext x='12' y='22' font-family='monospace' font-size='14' fill='%23f5f0e8'%3E3%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="wordmark" href="index.html">trust-nothing-skills</a>
+  <nav>
+    <a href="index.html#skills">Skills</a>
+    <a href="index.html#proof">Proof</a>
+    <a href="index.html#install">Install</a>
+    <a href="https://github.com/vishweshpenkar06/trust-nothing-skills">GitHub</a>
+  </nav>
+</header>
+<main>
+<section class="hero">
+  <h1>Agents claim.<br>Exit codes prove.</h1>
+  <p class="sub">Ten guard skills whose detectors catch faked tests, scope drift, and unsupported “done” — every verdict an exit code you can run yourself.</p>
+  <div class="cmdbar"><code>npx skills add vishweshpenkar06/trust-nothing-skills</code>
+    <button class="copybtn" data-copy="npx skills add vishweshpenkar06/trust-nothing-skills">Copy install command</button></div>
+  <img class="heroimg" src="assets/hero.svg" alt="Three verdict rows: exit 0 clean, exit 2 review, exit 3 violation" width="720" height="300">
+</section>
+<section id="proof">
+  <h2>Proof, with caveats</h2>
+  <div class="stats">
+    <div><strong>10/10</strong><span>planted violations caught</span></div>
+    <div><strong>4/4</strong><span>clean controls pass</span></div>
+    <div><strong>134</strong><span>tests, CI-enforced</span></div>
+    <div><strong>0</strong><span>runtime dependencies</span></div>
+  </div>
+  <p>Detector-level benchmark, planted by the authors — read the method and limits in <a href="https://github.com/vishweshpenkar06/trust-nothing-skills/blob/main/docs/HONEST-NUMBERS.md">HONEST-NUMBERS.md</a> before quoting these numbers. Agent-efficacy claims are not made.</p>
+  <pre class="terminal" data-ui><code>$ agent: &#34;All tests pass!&#34;
+$ check_test_diff.py --repo .
+verdict: VIOLATION (exit 3)
+[violation] expected-value-dropped — tests/test_total.py: expected 110 removed</code></pre>
+</section>
+<section id="skills">
+  <h2>The 10 skills</h2>
+  <h3>Guardrails</h3><p class="famdesc">Stop the fake-green, the drift, and the shim pile-up.</p><article class="card"><h4><a href="skills/dont-touch-the-tests/">dont-touch-the-tests</a></h4><p>Test-honesty guard: never weaken, delete, skip, or edit a test to make a build pass</p><pre class="mini">verdict: VIOLATION (exit 3)</pre></article><article class="card"><h4><a href="skills/replace-dont-patch/">replace-dont-patch</a></h4><p>Replace-don&#x27;t-patch guard: when fixing a wrong implementation, replace it and retire the old one instead of layering shims, fallbacks, and compatibility wrappers around it</p><pre class="mini">verdict: SHIM-PATTERNS (exit 2)</pre></article><article class="card"><h4><a href="skills/stay-in-lane/">stay-in-lane</a></h4><p>Scope guard: touch only the files the task names, never drive-by refactors, cleanups, or formatting of unrelated code</p><pre class="mini">verdict: OUT-OF-SCOPE (exit 3)</pre></article><h3>Proof</h3><p class="famdesc">Evidence for claims, numbers, and sessions.</p><article class="card"><h4><a href="skills/prove-the-numbers/">prove-the-numbers</a></h4><p>Number-provenance guard for SQL/data work: every headline number traces to a saved read-only query, denominators and joins are stated, and migrated/copied data is reconciled source-vs-target before reporting</p><pre class="mini">verdict: BLOCKED (exit 3)</pre></article><article class="card"><h4><a href="skills/session-forensics/">session-forensics</a></h4><p>Transcript auditor for coding-agent sessions: parse local session JSONL to find retry/polling loops, repeated reads, error clusters, token-heavy phases, and unsupported done-claims</p><pre class="mini">verdict: LOOP-DETECTED (exit 2)</pre></article><article class="card"><h4><a href="skills/show-your-work/">show-your-work</a></h4><p>Proof-before-done guard: read the task and code before starting, re-read your changes after editing, and end with evidence — pasted command output, a claim-by-claim table, and an honest unverified list</p><pre class="mini">verdict: UNSUPPORTED-CLAIM (exit 3)</pre></article><h3>Simplicity</h3><p class="famdesc">Less code, reused code, retired code.</p><article class="card"><h4><a href="skills/delete-first/">delete-first</a></h4><p>Subtraction-first guard: before adding code, delete what is dead, duplicated, or replaceable by existing/stdlib/platform features</p><pre class="mini">verdict: NET-WARNING (exit 2) mode=refactor +80 -10 net=+70</pre></article><article class="card"><h4><a href="skills/reuse-or-reason/">reuse-or-reason</a></h4><p>Search-before-write guard: find the existing helper, component, pattern, or service that already does this before creating a new one</p><pre class="mini">verdict: DUPLICATE-CANDIDATES (exit 2)</pre></article><h3>Trust &amp; safety</h3><p class="famdesc">Vet what you install; quarantine what you remember.</p><article class="card"><h4><a href="skills/memory-quarantine/">memory-quarantine</a></h4><p>Memory/context-poisoning hygiene: hash-baseline your agent trust surfaces (CLAUDE.md, AGENTS.md, MEMORY.md, hooks, settings), detect drift, and quarantine suspicious instruction lines before they steer future sessions</p><pre class="mini">verdict: QUARANTINE (exit 3)</pre></article><article class="card"><h4><a href="skills/vet-the-skill/">vet-the-skill</a></h4><p>Pre-install auditor for third-party agent skills and bundled scripts: inventory capabilities, scan for shell-pipe installs, credential reads, exfiltration, obfuscated blobs, and prompt-injection text before running anything</p><pre class="mini">verdict: FAIL (exit 3)</pre></article>
+</section>
+<section id="install">
+  <h2>Install (30 seconds)</h2>
+  <p><strong>Claude Code:</strong> <code>/plugin marketplace add vishweshpenkar06/trust-nothing-skills</code> then <code>/plugin install trust-nothing-skills@trust-nothing-skills</code> (two prompts).</p>
+  <p><strong>Any other agent:</strong> <code>npx skills add vishweshpenkar06/trust-nothing-skills</code> — preview first with <code>--list</code>.</p>
+  <p><strong>From a clone:</strong> <code>./setup</code> links everything for your detected hosts and prints every path it writes.</p>
+  <p>Then restart your agent. Full matrix, uninstall included: <a href="https://github.com/vishweshpenkar06/trust-nothing-skills/blob/main/INSTALL.md">INSTALL.md</a>.</p>
+</section>
+<section>
+  <h2>How verdicts work</h2>
+  <p><code class="v0">0 clean</code> · <code class="v2">2 review me</code> · <code class="v3">3 violation</code> — the same contract in every skill, every summary, and CI. Exit 2 routes judgement to a human; exit 3 blocks.</p>
+</section>
+</main>
+<footer>
+  <p><strong>Don’t trust the agent. Trust the exit code.</strong></p>
+  <p><a href="https://github.com/vishweshpenkar06/trust-nothing-skills">github.com/vishweshpenkar06/trust-nothing-skills</a> · MIT · stdlib-only detectors · <a href="index.html">home</a></p>
+</footer>
+<script>
+document.querySelectorAll("[data-copy]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    navigator.clipboard.writeText(b.getAttribute("data-copy")).then(function () {
+      var old = b.textContent; b.textContent = "Copied"; setTimeout(function () { b.textContent = old; }, 1600);
+    });
+  });
+});
+</script>
+</body>
+</html>
