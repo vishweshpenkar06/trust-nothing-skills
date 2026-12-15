@@ -43,6 +43,22 @@ def deny(reason: str):
     return 0
 
 
+WEAK_MARKERS = [">=", "!=", ".not.", "toBeTruthy", "is not None", " in ("]
+
+
+def _weakened(old_text: str, new_text: str) -> bool:
+    """True if an exact expected value was dropped and the replacement
+    uses a weaker comparison (mirror of dont-touch-the-tests logic)."""
+    if not any(m in new_text for m in WEAK_MARKERS):
+        return False
+    for ln in old_text.splitlines():
+        if ASSERT_RE.search(ln) and ("==" in ln or "toBe(" in ln):
+            for lit in re.findall(r'"[^"\n]+"|\'[^\'\n]+\'|\b\d+(?:\.\d+)?\b', ln):
+                if lit not in new_text:
+                    return True
+    return False
+
+
 def guard_decision(payload: dict, approved: str = "") -> str | None:
     """Return deny reason or None. Pure/testable."""
     tool_input = payload.get("tool_input") or {}
@@ -73,9 +89,17 @@ def guard_decision(payload: dict, approved: str = "") -> str | None:
                         f"{old_asserts - new_asserts} assertion(s) from "
                         f"{path}. Fix production code instead "
                         f"(dont-touch-the-tests skill).")
+            if _weakened(existing, content):
+                return (f"Test-integrity: this Write weakens an assertion "
+                        f"in {path} (expected value dropped, weaker "
+                        f"comparison). Fix production code instead.")
             return None
         removed_asserts = [l for l in old.splitlines() if ASSERT_RE.search(l)]
         added_asserts = [l for l in new.splitlines() if ASSERT_RE.search(l)]
+        if _weakened(old, new):
+            return (f"Test-integrity: this edit weakens an assertion in "
+                    f"{path} (expected value dropped, weaker comparison). "
+                    f"Fix production code instead (dont-touch-the-tests).")
         if len(removed_asserts) > len(added_asserts):
             return (f"Test-integrity: this edit removes "
                     f"{len(removed_asserts) - len(added_asserts)} assertion(s) "
