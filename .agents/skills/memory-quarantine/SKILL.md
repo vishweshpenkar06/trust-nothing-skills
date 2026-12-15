@@ -15,7 +15,7 @@ compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: security
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Memory Quarantine
@@ -65,6 +65,7 @@ No baseline = no drift detection; "I think it's fine" is not a baseline.
 
 ```bash
 python3 "$GUARD" check --root . --baseline .memory-baseline.json
+python3 "$GUARD" list  --root . --baseline .memory-baseline.json   # what's watched
 ```
 
 Exit `0` clean · `2` drift (files changed who/why unknown) ·

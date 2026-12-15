@@ -25,7 +25,7 @@ import shutil
 import sys
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 DEFAULT_FILES = [
     "CLAUDE.md", "AGENTS.md", "MEMORY.md",
     ".claude/settings.json", ".claude/settings.local.json",
@@ -145,6 +145,15 @@ def do_check(root: Path, baseline: Path) -> dict:
             "suspicious": suspicious, "findings": findings}
 
 
+def do_list(baseline: Path) -> dict:
+    data = json.loads(baseline.read_text(encoding="utf-8"))
+    rows = [{"file": rel, "sha256": meta.get("sha256", "")[:12],
+             "size": meta.get("size")}
+            for rel, meta in sorted(data.get("files", {}).items())]
+    return {"verdict": "LISTED", "exit_code": 0, "files": [r["file"] for r in rows],
+            "entries": rows, "findings": []}
+
+
 def do_restore(root: Path, baseline: Path) -> dict:
     data = json.loads(baseline.read_text(encoding="utf-8"))
     snap = snapshot_dir(baseline)
@@ -167,7 +176,7 @@ def main(argv=None) -> int:
                     version=f"memory_guard.py {VERSION}")
     ap.add_argument("--json", action="store_true")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("init", "check", "restore"):
+    for name in ("init", "check", "restore", "list"):
         p = sub.add_parser(name)
         p.add_argument("--root", default=".")
         p.add_argument("--baseline", required=True)
@@ -181,8 +190,12 @@ def main(argv=None) -> int:
     else:
         if not baseline.exists():
             raise SystemExit(f"error: baseline not found: {baseline} (run init first)")
-        report = do_restore(root, baseline) if args.cmd == "restore" \
-            else do_check(root, baseline)
+        if args.cmd == "restore":
+            report = do_restore(root, baseline)
+        elif args.cmd == "list":
+            report = do_list(baseline)
+        else:
+            report = do_check(root, baseline)
     if args.json:
         print(json.dumps(report, indent=2))
     else:
@@ -190,6 +203,8 @@ def main(argv=None) -> int:
         for key in ("files", "changed", "missing", "restored"):
             if report.get(key):
                 print(f"{key}: {', '.join(report[key])}")
+        for e in report.get("entries", []):
+            print(f"  {e['file']} sha256={e['sha256']} size={e['size']}")
         for f in report.get("findings", []):
             loc = f.get("file", "?") + (f":{f['line']}" if "line" in f else "")
             print(f"[{f['severity']}] {f['kind']} — {loc}: {f['detail']}")

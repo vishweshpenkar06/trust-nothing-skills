@@ -14,7 +14,7 @@ compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: verification
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Prove the Numbers
@@ -97,7 +97,7 @@ fan fiction.
 DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode \
   -name prove_numbers.py 2>/dev/null | head -1)"
 python3 "$DETECTOR" gate --sql "SELECT status, COUNT(*) FROM orders GROUP BY 1"
-python3 "$DETECTOR" reconcile --a prod_snapshot.db --b warehouse.db --table orders
+python3 "$DETECTOR" reconcile --a prod_snapshot.db --b warehouse.db --table orders --pk id
 ```
 
 ## Summary format

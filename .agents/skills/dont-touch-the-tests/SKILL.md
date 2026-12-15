@@ -14,7 +14,7 @@ compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: verification
-  version: 1.5.1
+  version: 1.6.0
 ---
 
 # Don't Touch the Tests
@@ -84,6 +84,8 @@ it progress. Never again: **before / after counts go in your summary.**
 - Changing test input data until the bug no longer triggers
 - Any of the above disguised as "cleanup", "modernising the test", or
   "the test was flaky anyway"
+- Gutting `conftest.py`/fixtures so assertions never run (detector flags
+  conftest changes for explicit justification)
 
 See `references/cheating-patterns.md` for the full pattern catalogue,
 including sneaky variants (renaming, `.only` on a sibling, catching the

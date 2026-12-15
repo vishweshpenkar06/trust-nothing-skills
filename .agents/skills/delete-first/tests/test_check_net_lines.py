@@ -62,5 +62,12 @@ class NetLinesTests(unittest.TestCase):
         self.assertEqual(r["net"], 0)
 
 
+    def test_fail_on_positive_exits_3(self):
+        plain = analyse(rows(("a.py", 50, 10)), "refactor")
+        strict = analyse(rows(("a.py", 50, 10)), "refactor", fail_on_positive=True)
+        self.assertEqual(plain["exit_code"], 2)
+        self.assertEqual(strict["exit_code"], 3)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -87,5 +87,14 @@ class MemoryGuardTests(unittest.TestCase):
                                 for f in out["findings"]))
 
 
+    def test_list_subcommand_data(self):
+        from memory_guard import do_list
+        with tempfile.TemporaryDirectory() as td:
+            root, bl = self.setup_project(td)
+            out = do_list(bl)
+            self.assertEqual(out["exit_code"], 0)
+            self.assertIn("CLAUDE.md", out["files"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

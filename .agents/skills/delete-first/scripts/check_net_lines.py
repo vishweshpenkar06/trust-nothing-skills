@@ -21,7 +21,7 @@ import re
 import subprocess
 import sys
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 LARGE_ADD = 100
 
 
@@ -57,14 +57,16 @@ def count_full_diff(text: str) -> list[dict]:
     return list(per.values())
 
 
-def analyse(rows: list[dict], mode: str = "refactor") -> dict:
+def analyse(rows: list[dict], mode: str = "refactor",
+            fail_on_positive: bool = False) -> dict:
     added = sum(r["added"] for r in rows)
     removed = sum(r["removed"] for r in rows)
     net = added - removed
     findings = []
     if mode == "refactor" and net > 0:
         findings.append({
-            "kind": "net-positive-refactor", "severity": "suspicious",
+            "kind": "net-positive-refactor",
+            "severity": "violation" if fail_on_positive else "suspicious",
             "detail": f"refactor grew the codebase by {net} net lines "
                       f"(+{added}/-{removed}); justify or delete more"})
     if mode == "fix" and removed == 0 and added >= LARGE_ADD:
@@ -77,8 +79,8 @@ def analyse(rows: list[dict], mode: str = "refactor") -> dict:
             "kind": "large-fix-diff", "severity": "suspicious",
             "detail": f"fix diff is large (+{added}/-{removed}); "
                       f"consider splitting or deleting more"})
-    code = 2 if findings else 0
-    return {"verdict": "NET-WARNING" if findings else "NET-OK",
+    code = 3 if any(f["severity"] == "violation" for f in findings) else (2 if findings else 0)
+    return {"verdict": "NET-VIOLATION" if code == 3 else ("NET-WARNING" if findings else "NET-OK"),
             "exit_code": code, "mode": mode, "added": added,
             "removed": removed, "net": net, "files": rows,
             "findings": findings}
@@ -109,6 +111,8 @@ def main(argv=None) -> int:
     ap.add_argument("--diff-file", default=None)
     ap.add_argument("--mode", default="refactor",
                     choices=["refactor", "fix", "feature"])
+    ap.add_argument("--fail-on-positive", action="store_true",
+                    help="CI gate: net-positive refactor exits 3, not 2")
     ap.add_argument("--version", action="version",
                     version=f"check_net_lines.py {VERSION}")
     ap.add_argument("--json", action="store_true")
@@ -125,7 +129,7 @@ def main(argv=None) -> int:
     rows = parse_numstat(text)
     if not rows and "\t" not in text:
         rows = count_full_diff(text)
-    report = analyse(rows, args.mode)
+    report = analyse(rows, args.mode, fail_on_positive=args.fail_on_positive)
     if args.json:
         print(json.dumps(report, indent=2))
     else:
@@ -135,7 +139,7 @@ def main(argv=None) -> int:
         for r in rows:
             print(f"  +{r['added']:>5} -{r['removed']:>5}  {r['path']}")
         for f in report["findings"]:
-            print(f"[suspicious] {f['kind']} — {f['detail']}")
+            print(f"[{f['severity']}] {f['kind']} — {f['detail']}")
     return report["exit_code"]
 
 

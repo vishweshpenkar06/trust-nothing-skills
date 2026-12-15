@@ -21,7 +21,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 DEF_RES = [
     re.compile(r"^\s*(?:async\s+)?def\s+(\w+)\s*\("),
     re.compile(r"^\s*class\s+(\w+)"),
@@ -94,14 +94,18 @@ def _count_defs_in_file(p: Path, name: str) -> int:
     return len(pat.findall(text))
 
 
-def analyse(diff_text: str, root: Path) -> dict:
+def analyse(diff_text: str, root: Path, report_text: str | None = None) -> dict:
     defs = extract_added_defs(diff_text)
     changed = set(changed_paths(diff_text))
     findings = []
     candidates = {}
+    justified = set()
     for name in defs:
         hits = find_existing_defs(root, name, changed)
         candidates[name] = hits
+        if hits and report_text and re.search(rf"\b{re.escape(name)}\b", report_text):
+            justified.add(name)
+            continue
         if hits:
             findings.append({
                 "kind": "duplicate-candidate", "severity": "suspicious",
@@ -120,6 +124,7 @@ def analyse(diff_text: str, root: Path) -> dict:
     code = 2 if findings else 0
     return {"verdict": "DUPLICATE-CANDIDATES" if findings else "NO-COLLISIONS",
             "exit_code": code, "new_definitions": defs,
+            "justified": sorted(justified),
             "candidates": candidates, "findings": findings}
 
 
@@ -146,6 +151,8 @@ def main(argv=None) -> int:
     ap.add_argument("--base", default=None)
     ap.add_argument("--staged", action="store_true")
     ap.add_argument("--diff-file", default=None)
+    ap.add_argument("--report", default=None,
+                    help="summary file; names mentioned there count as justified")
     ap.add_argument("--version", action="version",
                     version=f"check_new_defs.py {VERSION}")
     ap.add_argument("--json", action="store_true")
@@ -159,7 +166,10 @@ def main(argv=None) -> int:
     else:
         text = git_diff(args.repo, args.base, args.staged)
 
-    report = analyse(text, Path(args.repo).resolve())
+    report_text = None
+    if args.report:
+        report_text = Path(args.report).read_text(encoding="utf-8", errors="replace")
+    report = analyse(text, Path(args.repo).resolve(), report_text=report_text)
     if args.json:
         print(json.dumps(report, indent=2))
     else:

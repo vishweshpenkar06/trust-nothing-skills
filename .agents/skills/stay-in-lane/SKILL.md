@@ -14,7 +14,7 @@ compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: verification
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Stay in Lane
@@ -137,7 +137,7 @@ scope:
 DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode \
   -name check_scope.py 2>/dev/null | head -1)"
 python3 "$DETECTOR" --repo . --allow "lib/refunds/service.ts" \
-  --allow "lib/refunds/service.test.ts"
+  --allow "lib/refunds/service.test.ts"  # add --ignore "*.log" to skip noise
 # Bigger scopes: one glob per line in a file (# comments allowed)
 python3 "$DETECTOR" --repo . --scope-file scope.txt
 # Dirty tree at start? Exclude pre-existing changes:

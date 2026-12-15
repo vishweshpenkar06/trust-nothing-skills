@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <strong>10 skills · 134 tests · 10 runnable demos · every verdict is an exit code you can run yourself</strong>
+  <strong>10 skills · 146 tests · 10 runnable demos · every verdict is an exit code you can run yourself</strong>
 </p>
 
 <p align="center">
@@ -36,7 +36,7 @@
 
 <table>
 <tr>
-<td align="center" width="25%"><h3>134 tests</h3>126 skill + 8 validator<br><sub>stdlib unittest, no pytest needed — <a href="#verification--ci">run them</a></sub></td>
+<td align="center" width="25%"><h3>146 tests</h3>137 skill + 9 validator<br><sub>stdlib unittest, no pytest needed — <a href="#verification--ci">run them</a></sub></td>
 <td align="center" width="25%"><h3>10 detectors</h3>exit-code verdicts<br><sub>0 clean · 2 review · 3 violation, paste-able in any summary</sub></td>
 <td align="center" width="25%"><h3>0 dependencies</h3>Python 3.10+ stdlib only<br><sub>no network in detectors · no API keys · works offline</sub></td>
 <td align="center" width="25%"><h3>91.8%</h3>of public skills are defective<br><sub>138k-skill study — this pack ships validated + tested + CI-gated</sub></td>
@@ -269,16 +269,16 @@ you should see a cheat caught at exit 3 and an honest fix at exit 0.
 
 | # | Skill | Stops | Detector | Tests |
 |---|---|---|---|---:|
-| 1 | [`dont-touch-the-tests`](#s1) ⭐ | Weakened/deleted/skipped tests | `check_test_diff.py` | 32 |
-| 2 | [`stay-in-lane`](#s2) | Drive-by edits, unapproved HOLD paths | `check_scope.py` | 21 |
-| 3 | [`show-your-work`](#s3) | Unsupported "done" claims | `check_proof.py` | 15 |
-| 4 | [`delete-first`](#s4) | Bloat: adding where deletion suffices | `check_net_lines.py` | 8 |
-| 5 | [`reuse-or-reason`](#s5) | Reinvented helpers/components | `check_new_defs.py` | 6 |
-| 6 | [`replace-dont-patch`](#s6) | Shims built around wrong code | `check_shims.py` | 6 |
-| 7 | [`vet-the-skill`](#s7) | Malicious/unvetted third-party code | `vet_skill.py` | 9 |
-| 8 | [`prove-the-numbers`](#s8) | Untraceable numbers, unreconciled data | `prove_numbers.py` | 11 |
-| 9 | [`session-forensics`](#s9) | Looping, token-burning sessions | `session_forensics.py` | 10 |
-| 10 | [`memory-quarantine`](#s10) | Poisoned standing instructions | `memory_guard.py` | 8 |
+| 1 | [`dont-touch-the-tests`](#s1) ⭐ | Weakened/deleted/skipped tests | `check_test_diff.py` | 33 |
+| 2 | [`stay-in-lane`](#s2) | Drive-by edits, unapproved HOLD paths | `check_scope.py` | 22 |
+| 3 | [`show-your-work`](#s3) | Unsupported "done" claims | `check_proof.py` | 16 |
+| 4 | [`delete-first`](#s4) | Bloat: adding where deletion suffices | `check_net_lines.py` | 9 |
+| 5 | [`reuse-or-reason`](#s5) | Reinvented helpers/components | `check_new_defs.py` | 7 |
+| 6 | [`replace-dont-patch`](#s6) | Shims built around wrong code | `check_shims.py` | 7 |
+| 7 | [`vet-the-skill`](#s7) | Malicious/unvetted third-party code | `vet_skill.py` | 10 |
+| 8 | [`prove-the-numbers`](#s8) | Untraceable numbers, unreconciled data | `prove_numbers.py` | 13 |
+| 9 | [`session-forensics`](#s9) | Looping, token-burning sessions | `session_forensics.py` | 11 |
+| 10 | [`memory-quarantine`](#s10) | Poisoned standing instructions | `memory_guard.py` | 9 |
 
 ### Which skill when?
 
@@ -576,10 +576,10 @@ Approved exceptions are recorded, never hidden:
 This pack is itself guarded, so its claims are checkable:
 
 ```bash
-python3 scripts/validate_skills.py --run-tests   # spec-gates all 10 skills + runs 134 tests
+python3 scripts/validate_skills.py --run-tests   # spec-gates all 10 skills + runs 146 tests
 ```
 
-- **134 tests** — 126 skill tests + 8 pack-validator tests (stdlib `unittest`; no pytest required)
+- **146 tests** — 137 skill tests + 9 pack-validator tests (stdlib `unittest`; no pytest required)
 - **10 demos** — every skill ships a runnable `scripts/demo.py` (throwaway temp dirs only)
 - **CI** — [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs validator + all suites + all demos on Python 3.10 / 3.11 / 3.12 for every push and PR (badge at top is live)
 - **Evals** — each skill carries paired pressure scenarios (`evals/README.md`) describing baseline-vs-guarded behaviour

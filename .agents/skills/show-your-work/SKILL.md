@@ -14,7 +14,7 @@ compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: verification
-  version: 1.2.1
+  version: 1.3.0
 ---
 
 # Show Your Work
@@ -78,6 +78,10 @@ you actually reached, and must say which:
 Numbers must agree with pasted output: if the paste says
 `1 failed, 46 passed`, your table may not say "all tests pass".
 Counts, file lists, and exit codes are copied, never composed.
+
+**Placeholder text is not evidence.** A block containing `TODO`, `<command>`,
+`paste output here`, or similar scaffolding is flagged by the linter —
+real output only.
 
 **Paste whole outputs, not highlights.** Cherry-picking the green
 lines and omitting the failure below them is fabrication by editing.

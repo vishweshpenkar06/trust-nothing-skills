@@ -46,7 +46,7 @@ SKIP_RE = re.compile(
     r"|@skip\b|@Disabled\b|test\.skip|it\.skip|describe\.skip"
     r"|skip\s*=\s*True|#\[ignore\w*\]|\[Ignore(\(|])|skipIf|Skip\s*\("
 )
-VERSION = "1.5.1"
+VERSION = "1.6.0"
 TRIVIAL_RE = re.compile(
     r"assert\s+(True|1\s*==\s*1)\b|expect\((true|1)\)\.toBe\((true|1)\)"
     r"|assertTrue\(\s*(true|True)\s*\)"
@@ -160,6 +160,11 @@ def analyse_file(path: str, entry: dict) -> list[dict]:
 
     if entry["deleted"]:
         add("test-file-deleted", "violation", "entire test file deleted")
+
+    if "conftest" in path.replace("\\", "/") and (removed or added):
+        add("conftest-modified", "suspicious",
+            "fixture config changed — fixtures can gut tests without "
+            "touching assertions; justify in summary")
 
     removed_asserts = [l for l in removed if ASSERTION_RE.search(l)]
     added_asserts = [l for l in added if ASSERTION_RE.search(l)]

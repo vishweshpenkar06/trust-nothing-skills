@@ -14,7 +14,7 @@ compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: simplification
-  version: 1.1.1
+  version: 1.2.0
 ---
 
 # Reuse or Reason
@@ -87,6 +87,8 @@ with paths. If merging *is* the task: merge into the canonical one
 DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode \
   -name check_new_defs.py 2>/dev/null | head -1)"
 python3 "$DETECTOR" --repo . --base main
+# Justify a candidate in your summary file and it counts as acknowledged:
+python3 "$DETECTOR" --repo . --base main --report summary.md
 ```
 
 Exit `0` = no new definition collides with an existing definition ·

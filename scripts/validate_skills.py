@@ -22,7 +22,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 REF_RE = re.compile(
     r"\b(?:scripts|references|evals|tests)/[\w./-]+\.(?:py|md|sh|json|ya?ml|txt)"
@@ -75,6 +75,16 @@ def validate_skill(skill_md: Path, repo_root: Path) -> list[str]:
         ref = ref.rstrip(".")
         if not (skill_md.parent / ref).exists():
             errors.append(f"referenced path missing: {ref}")
+    # Completeness gate: no half-baked skills ship in this pack.
+    skill_dir = skill_md.parent
+    if not (skill_dir / "scripts" / "demo.py").exists():
+        errors.append("missing scripts/demo.py (runnable demo required)")
+    if not list((skill_dir / "tests").glob("test_*.py")):
+        errors.append("missing tests/test_*.py (detector tests required)")
+    if not (skill_dir / "evals" / "README.md").exists():
+        errors.append("missing evals/README.md (pressure scenarios required)")
+    if not list((skill_dir / "references").glob("*.md")):
+        errors.append("missing references/*.md (at least one reference doc required)")
     # Every Python file shipped in the skill must at least compile.
     for py in sorted(skill_md.parent.rglob("*.py")):
         if "__pycache__" in py.parts:

@@ -60,5 +60,12 @@ class ShimTests(unittest.TestCase):
         self.assertEqual(r["exit_code"], 2)
 
 
+    def test_v1_adapter_flagged(self):
+        r = analyse_diff(diff(
+            added=["def format_v1_adapter(v):"],
+            removed=["    return x"]))
+        self.assertEqual(r["exit_code"], 2)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

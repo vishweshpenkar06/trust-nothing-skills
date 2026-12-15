@@ -73,5 +73,18 @@ class NewDefTests(unittest.TestCase):
                                 for f in r["findings"]))
 
 
+    def test_report_justification_acknowledges_candidate(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "lib").mkdir()
+            (root / "lib" / "money.py").write_text("def format_price(v):\n    pass\n")
+            text = diff_with("src/new.py", ["def format_price(v):", "    pass"])
+            plain = analyse(text, root)
+            acked = analyse(text, root, report_text="New format_price: wire format needs EUR, money.py forces USD.")
+            self.assertEqual(plain["exit_code"], 2)
+            self.assertEqual(acked["exit_code"], 0)
+            self.assertIn("format_price", acked["justified"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

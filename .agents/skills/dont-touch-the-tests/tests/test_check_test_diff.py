@@ -314,5 +314,15 @@ class DetectorTests(unittest.TestCase):
         self.assertTrue(any(f["kind"] == "negation-added" for f in r["findings"]))
 
 
+    def test_conftest_change_is_review(self):
+        r = analyse_diff(diff(
+            "tests/conftest.py",
+            ["    return real_fixture()"],
+            ["    return None  # stubbed"],
+        ))
+        self.assertEqual(r["exit_code"], 2)
+        self.assertTrue(any(f["kind"] == "conftest-modified" for f in r["findings"]))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

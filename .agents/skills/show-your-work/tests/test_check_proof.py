@@ -135,5 +135,12 @@ Not checked: everything else.
         self.assertEqual(r["exit_code"], 0, r["findings"])
 
 
+    def test_placeholder_evidence_flagged(self):
+        text = (GOOD + "\n```\n$ pytest -q\nTODO paste output here\n```\n")
+        r = analyse_report(text)
+        self.assertTrue(any(f["kind"] == "placeholder-evidence"
+                            for f in r["findings"]))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

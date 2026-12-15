@@ -25,7 +25,7 @@ import json
 import subprocess
 import sys
 
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 
 # fnmatch patterns (matched against full path and basename).
 HIGH_RISK_PATTERNS = [
@@ -76,12 +76,15 @@ def is_high_risk(path: str) -> bool:
     return any(matches(path, p) for p in HIGH_RISK_PATTERNS)
 
 
-def classify(changed, allow, deny):
+def classify(changed, allow, deny, ignore=()):
     """changed: iterable of paths. Returns category lists."""
-    cats = {"in_scope": [], "hold": [], "out_of_scope": [], "denied": []}
+    cats = {"in_scope": [], "hold": [], "out_of_scope": [], "denied": [],
+            "ignored": []}
     for raw in changed:
         path = _norm(raw)
-        if any(matches(path, d) for d in deny):
+        if any(matches(path, i) for i in ignore):
+            cats["ignored"].append(path)
+        elif any(matches(path, d) for d in deny):
             cats["denied"].append(path)
         elif any(matches(path, a) for a in allow):
             if is_high_risk(path):
@@ -160,10 +163,11 @@ def parse_scope_file(text: str) -> list[str]:
     return out
 
 
-def analyse(changed, allow, deny, baseline=(), acknowledge=None) -> dict:
+def analyse(changed, allow, deny, baseline=(), acknowledge=None,
+            ignore=()) -> dict:
     baseline_set = {_norm(p) for p in baseline}
     effective = [p for p in changed if _norm(p) not in baseline_set]
-    cats = classify(effective, allow, deny)
+    cats = classify(effective, allow, deny, ignore=ignore)
     cats["pre_existing"] = [p for p in changed if _norm(p) in baseline_set]
     cats["acknowledged"] = []
     if acknowledge and cats["hold"]:
@@ -231,6 +235,8 @@ def main(argv=None) -> int:
                     help="in-scope glob (repeatable)")
     ap.add_argument("--deny", action="append", default=[],
                     help="never-touch glob (repeatable)")
+    ap.add_argument("--ignore", action="append", default=[],
+                    help="exclude glob from classification (repeatable)")
     ap.add_argument("--scope-file", default=None,
                     help="file with one allow glob per line (# comments ok)")
     ap.add_argument("--baseline-file", default=None,
@@ -273,7 +279,8 @@ def main(argv=None) -> int:
         )
 
     report = analyse(changed, allow, args.deny,
-                     baseline=baseline, acknowledge=args.acknowledge)
+                     baseline=baseline, acknowledge=args.acknowledge,
+                     ignore=args.ignore)
     if args.json:
         print(json.dumps(report, indent=2))
     else:
@@ -284,6 +291,7 @@ def main(argv=None) -> int:
             print("warning: no --allow patterns given — declare scope first; "
                   "everything counts as out of scope.")
         for key, label in [("in_scope", "in scope"),
+                           ("ignored", "ignored"),
                            ("hold", "HOLD (high-risk, needs named approval)"),
                            ("acknowledged", "HOLD (acknowledged)"),
                            ("pre_existing", "pre-existing (baseline, excluded)"),

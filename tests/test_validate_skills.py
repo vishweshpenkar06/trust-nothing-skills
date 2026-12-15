@@ -15,6 +15,13 @@ def make_skill(root: Path, name="demo-skill", desc="Use when testing.",
     d = root / ".agents" / "skills" / folder
     (d / "scripts").mkdir(parents=True)
     (d / "scripts" / "x.py").write_text("# x\n")
+    (d / "scripts" / "demo.py").write_text("# demo\n")
+    (d / "tests").mkdir()
+    (d / "tests" / "test_x.py").write_text("# test\n")
+    (d / "evals").mkdir()
+    (d / "evals" / "README.md").write_text("# evals\n")
+    (d / "references").mkdir()
+    (d / "references" / "guide.md").write_text("# guide\n")
     (d / "SKILL.md").write_text(
         f"---\nname: {name}\ndescription: >-\n  {desc}\nlicense: MIT\n---\n\n# Demo\n\n{body}\n"
     )
@@ -70,6 +77,14 @@ class ValidatorTests(unittest.TestCase):
             (md.parent / "scripts" / "broken.py").write_text("def broken(:\n")
             errs = validate_skill(md, Path(td))
             self.assertTrue(any("syntax error" in e for e in errs), errs)
+
+
+    def test_incomplete_skill_fails_completeness(self):
+        with tempfile.TemporaryDirectory() as td:
+            md = make_skill(Path(td))
+            (md.parent / "scripts" / "demo.py").unlink()
+            errs = validate_skill(md, Path(td))
+            self.assertTrue(any("demo.py" in e for e in errs), errs)
 
 
 if __name__ == "__main__":

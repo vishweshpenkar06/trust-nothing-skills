@@ -162,5 +162,12 @@ class ParseDiffTests(unittest.TestCase):
         self.assertTrue(is_high_risk("app/auth_middleware.py"))
 
 
+    def test_ignore_patterns_exclude_files(self):
+        r = analyse(["src/app.py", "logs/debug.log"], ["src/app.py"], [],
+                    ignore=["logs/*"])
+        self.assertEqual(r["exit_code"], 0)
+        self.assertEqual(r["ignored"], ["logs/debug.log"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

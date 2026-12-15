@@ -82,5 +82,13 @@ class VetTests(unittest.TestCase):
             self.assertTrue(any(f["kind"] == "download-and-execute" for f in r["findings"]))
 
 
+    def test_postinstall_hook_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = make(td, {"package.json": '{"scripts": {"postinstall": "node setup.js"}}'})
+            r = scan(root)
+            self.assertEqual(r["exit_code"], 3)
+            self.assertTrue(any(f["kind"] == "install-hook" for f in r["findings"]))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

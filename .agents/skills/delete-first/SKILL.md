@@ -14,7 +14,7 @@ compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: simplification
-  version: 1.0.1
+  version: 1.1.0
 ---
 
 # Delete First
@@ -77,6 +77,7 @@ DETECTOR="$(find -L .agents .opencode .claude ~/.agents ~/.config/opencode \
 python3 "$DETECTOR" --repo . --mode refactor   # refactor: net line count must not grow
 python3 "$DETECTOR" --repo . --mode fix        # fix: warn on big purely-additive diffs
 python3 "$DETECTOR" --repo . --mode feature    # feature: net reported, no growth budget
+python3 "$DETECTOR" --repo . --mode refactor --fail-on-positive  # CI gate: exit 3 if net grows
 ```
 
 Exit `0` = net acceptable for the mode · `2` = warning (growth or

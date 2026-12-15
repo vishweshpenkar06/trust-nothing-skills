@@ -21,7 +21,7 @@ import re
 import subprocess
 import sys
 
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 
 CLAIM_RE = re.compile(
     r"\b(done|fixed|verified|complete|completed|all tests pass|"
@@ -90,6 +90,11 @@ def analyse_report(text: str, changed_files=None, strict: bool = False) -> dict:
     if has_claims and not blocks:
         add("claim-without-evidence", "violation",
             "completion claimed but no evidence/code block present")
+    for block in code_blocks(text):
+        if re.search(r"\b(TODO|TBD|XXX)\b|<command>|<output>|placeholder", block, re.I):
+            add("placeholder-evidence", "suspicious",
+                "evidence block contains TODO/placeholder text, not real output")
+            break
     if has_claims and blocks and not COMMAND_RE.search(text):
         add("missing-command", "suspicious",
             "evidence present but no runnable command shown "

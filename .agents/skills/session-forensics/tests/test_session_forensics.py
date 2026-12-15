@@ -92,5 +92,13 @@ class ForensicsTests(unittest.TestCase):
         self.assertEqual(r["tokens_recorded"], 50)
 
 
+    def test_oversized_session_finding(self):
+        ev = [{"type": "tool_use", "name": "Bash",
+               "input": {"command": f"cmd-{i}"}} for i in range(6000)]
+        r = analyse_lines(lines(*ev))
+        self.assertTrue(any(f["kind"] == "oversized-session"
+                            for f in r.get("findings", [])))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

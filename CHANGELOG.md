@@ -28,6 +28,26 @@ follow the skill's `metadata.version`.
   example, verification/CI section, expanded troubleshooting + FAQ
 - Removed stale rows/counts; all 29 relative links verified present
 
+## 400% polish round — one hardening per skill + completeness gate
+
+- dont-touch-the-tests 1.6.0: conftest/fixture-config changes flagged
+- stay-in-lane 1.3.0: `--ignore` globs for noise paths
+- show-your-work 1.3.0: placeholder evidence (TODO/<command>) flagged
+- delete-first 1.1.0: `--fail-on-positive` CI gate (refactor net>0 → exit 3)
+- reuse-or-reason 1.2.0: same-file duplicates flagged; `--report`
+  justifications acknowledged by name
+- replace-dont-patch 1.2.0: v1-adapter / old-kept patterns
+- vet-the-skill 1.2.0: pre/postinstall hooks FAIL; download-and-execute warned
+- prove-the-numbers 1.2.0: EXPLAIN ANALYZE warns; `--pk` key-set reconciliation;
+  relative float tolerance
+- session-forensics 1.2.0: interleaved repeats ≥5 flagged; total_tokens
+  preferred over splits; oversized-session finding; empty transcript flagged
+- memory-quarantine 1.2.0: init-time poison scan warns; `list` subcommand;
+  empty baseline flagged
+- Pack validator 1.2.0: **completeness gate** — every skill must ship
+  demo.py + tests + evals + references or validation fails.
+- Tests: 137 skill + 9 validator = 146, all green
+
 ## README rebuilt from top-repo patterns
 
 - Studied ponytail / mattpocock / superpowers / caveman / gstack READMEs

@@ -81,5 +81,20 @@ class ReconcileTests(unittest.TestCase):
         self.assertEqual(r["exit_code"], 3)
 
 
+    def test_explain_analyze_warns_but_passes_gate(self):
+        r = gate_sql("EXPLAIN ANALYZE SELECT * FROM orders")
+        self.assertEqual(r["exit_code"], 0, r["findings"])
+        self.assertTrue(any(f["kind"] == "explain-analyze" for f in r["findings"]))
+
+    def test_pk_reconciliation_catches_divergence(self):
+        with tempfile.TemporaryDirectory() as td:
+            a, b = f"{td}/a.db", f"{td}/b.db"
+            make_db(a, [(1, 10.0, "x"), (2, 20.0, "y")])
+            make_db(b, [(1, 10.0, "x"), (3, 20.0, "y")])
+            r = reconcile(a, b, "orders", pk="id")
+            self.assertEqual(r["exit_code"], 3)
+            self.assertTrue(any("pk sets differ" in d for d in r["differences"]))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

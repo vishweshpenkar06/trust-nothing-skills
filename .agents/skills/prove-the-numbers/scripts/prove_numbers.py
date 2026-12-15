@@ -22,7 +22,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 MUTATING = {
     "insert", "update", "delete", "drop", "alter", "create", "replace",
     "vacuum", "attach", "detach", "pragma", "truncate", "grant",
@@ -47,12 +47,21 @@ def gate_sql(sql: str) -> dict:
         findings.append({
             "kind": "multiple-statements", "severity": "violation",
             "detail": f"expected exactly 1 statement, found {len(stmts)}"})
+    if re.search(r"\bEXPLAIN\s+ANALYZE\b", cleaned, re.I):
+        findings.append({
+            "kind": "explain-analyze", "severity": "suspicious",
+            "detail": "EXPLAIN ANALYZE executes the query — cost and "
+                      "side-effect risk on production"})
     if re.search(r"\bSELECT\b[^;]*\bINTO\b", cleaned, re.I):
         findings.append({
             "kind": "select-into", "severity": "violation",
             "detail": "SELECT ... INTO creates/populates a table — mutating"})
     words = {w.lower() for w in re.findall(r"[A-Za-z_]+", cleaned)}
     bad = sorted(words & MUTATING)
+    # EXPLAIN ANALYZE is already reported as its own suspicious finding;
+    # don't double-report the word ANALYZE as a mutating keyword.
+    if any(f["kind"] == "explain-analyze" for f in findings):
+        bad = [b for b in bad if b != "analyze"]
     if bad:
         findings.append({
             "kind": "mutating-keyword", "severity": "violation",
@@ -60,7 +69,7 @@ def gate_sql(sql: str) -> dict:
     if not stmts:
         findings.append({"kind": "empty", "severity": "violation",
                          "detail": "no statement found"})
-    ok = not findings
+    ok = not any(f["severity"] == "violation" for f in findings)
     return {"verdict": "READ-ONLY-OK" if ok else "BLOCKED",
             "exit_code": 0 if ok else 3, "findings": findings,
             "statements": len(stmts)}
@@ -89,7 +98,7 @@ def _table_profile(conn: sqlite3.Connection, table: str) -> dict:
     return profile
 
 
-def reconcile(db_a: str, db_b: str, table: str) -> dict:
+def reconcile(db_a: str, db_b: str, table: str, pk: str | None = None) -> dict:
     def connect(p):
         return sqlite3.connect(f"file:{Path(p)}?mode=ro", uri=True)
     diffs = []
@@ -99,6 +108,20 @@ def reconcile(db_a: str, db_b: str, table: str) -> dict:
     except (ValueError, sqlite3.Error) as e:
         return {"verdict": "ERROR", "exit_code": 2, "detail": str(e),
                 "findings": []}
+    if pk:
+        if pk not in pa["columns"] or pk not in pb["columns"]:
+            diffs.append(f"pk column {pk} missing on one side")
+        else:
+            def pk_set(db):
+                c = sqlite3.connect(f"file:{Path(db)}?mode=ro", uri=True)
+                try:
+                    return {r[0] for r in c.execute(f'SELECT "{pk}" FROM "{table}"')}
+                finally:
+                    c.close()
+            sa, sb = pk_set(db_a), pk_set(db_b)
+            if sa != sb:
+                diffs.append(f"pk sets differ: only-in-a={len(sa-sb)} "
+                             f"only-in-b={len(sb-sa)}")
     if pa["columns"] != pb["columns"]:
         diffs.append(f"columns differ: {pa['columns']} vs {pb['columns']}")
     if pa["row_count"] != pb["row_count"]:
@@ -128,12 +151,13 @@ def main(argv=None) -> int:
     r.add_argument("--a", required=True)
     r.add_argument("--b", required=True)
     r.add_argument("--table", required=True)
+    r.add_argument("--pk", default=None, help="key column: compare pk value sets")
     args = ap.parse_args(argv)
 
     if args.cmd == "gate":
         report = gate_sql(args.sql)
     else:
-        report = reconcile(args.a, args.b, args.table)
+        report = reconcile(args.a, args.b, args.table, pk=args.pk)
 
     if args.json:
         print(json.dumps(report, indent=2))
@@ -141,7 +165,7 @@ def main(argv=None) -> int:
         print(f"verdict: {report['verdict']} (exit {report['exit_code']})")
         if args.cmd == "gate":
             for f in report["findings"]:
-                print(f"[violation] {f['kind']} — {f['detail']}")
+                print(f"[{f['severity']}] {f['kind']} — {f['detail']}")
         else:
             if "detail" in report and report["verdict"] == "ERROR":
                 print(report["detail"])

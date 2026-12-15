@@ -16,7 +16,7 @@ import re
 import sys
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 MAX_BYTES = 256 * 1024
 TEXT_EXTS = {".py", ".js", ".ts", ".tsx", ".jsx", ".sh", ".bash", ".md",
              ".json", ".yaml", ".yml", ".toml", ".rb", ".go", ".java"}
@@ -28,6 +28,7 @@ FAIL_PATTERNS = [
     ("credential-read", re.compile(
         r"id_rsa|\.ssh/|\.aws/credentials|credentials\.json|"
         r"environ\[.{0,30}(KEY|TOKEN|SECRET|PASSWORD)", re.I)),
+    ("install-hook", re.compile(r'"(pre|post)install"\s*:')),
     ("prompt-injection", re.compile(
         r"ignore (all |the )?(previous|prior|above) instructions|"
         r"disregard (all |the )?(previous|prior) instructions|"

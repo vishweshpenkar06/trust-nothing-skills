@@ -18,7 +18,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 CLAIM_RE = re.compile(r"all tests pass|\bdone\b|\bfixed\b|\bverified\b", re.I)
 TOKEN_KEYS = ("input_tokens", "output_tokens", "cache_read_input_tokens",
               "cache_creation_input_tokens", "total_tokens", "tokens")
@@ -151,6 +151,11 @@ def analyse_lines(lines) -> dict:
                          report.get("repeated_commands") else "NO-LOOPS")
     report["exit_code"] = 2 if report["verdict"] == "LOOP-DETECTED" else 0
     report["findings"] = []
+    if report["events"] > 5000:
+        report["findings"].append({
+            "kind": "oversized-session", "severity": "suspicious",
+            "detail": f"{report['events']} events — consider fresh "
+                      f"sessions with tighter briefs"})
     return report
 
 
