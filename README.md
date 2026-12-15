@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <strong>10 skills · 146 tests · 10 runnable demos · every verdict is an exit code you can run yourself</strong>
+  <strong>10 skills · 147 tests · 10 runnable demos · every verdict is an exit code you can run yourself</strong>
 </p>
 
 <p align="center">
@@ -37,7 +37,7 @@
 
 <table>
 <tr>
-<td align="center" width="25%"><h3>146 tests</h3>137 skill + 9 validator<br><sub>stdlib unittest, no pytest needed — <a href="#verification--ci">run them</a></sub></td>
+<td align="center" width="25%"><h3>147 tests</h3>137 skill + 10 validator<br><sub>stdlib unittest, no pytest needed — <a href="#verification--ci">run them</a></sub></td>
 <td align="center" width="25%"><h3>10 detectors</h3>exit-code verdicts<br><sub>0 clean · 2 review · 3 violation, paste-able in any summary</sub></td>
 <td align="center" width="25%"><h3>0 dependencies</h3>Python 3.10+ stdlib only<br><sub>no network in detectors · no API keys · works offline</sub></td>
 <td align="center" width="25%"><h3>91.8%</h3>of public skills are defective<br><sub>138k-skill study — this pack ships validated + tested + CI-gated</sub></td>
@@ -605,10 +605,10 @@ No efficacy percentages are claimed anywhere in this README.
 This pack is itself guarded, so its claims are checkable:
 
 ```bash
-python3 scripts/validate_skills.py --run-tests   # spec-gates all 10 skills + runs 146 tests
+python3 scripts/validate_skills.py --run-tests   # spec-gates all 10 skills + runs 147 tests
 ```
 
-- **146 tests** — 137 skill tests + 9 pack-validator tests (stdlib `unittest`; no pytest required)
+- **147 tests** — 137 skill tests + 10 pack-validator tests (stdlib `unittest`; no pytest required)
 - **10 demos** — every skill ships a runnable `scripts/demo.py` (throwaway temp dirs only)
 - **CI** — [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs validator + all suites + all demos on Python 3.10 / 3.11 / 3.12 for every push and PR (badge at top is live)
 - **Evals** — each skill carries paired pressure scenarios (`evals/README.md`) describing baseline-vs-guarded behaviour

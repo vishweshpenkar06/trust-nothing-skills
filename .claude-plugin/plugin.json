@@ -1,6 +1,6 @@
 {
   "name": "trust-nothing-skills",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Guardrails for coding agents: detectors that catch faked tests, scope drift, unsupported done-claims, bloat, shims, unvetted skills, wrong numbers, looping sessions, and poisoned memory. Every verdict is an exit code.",
   "author": {
     "name": "vishweshpenkar06",

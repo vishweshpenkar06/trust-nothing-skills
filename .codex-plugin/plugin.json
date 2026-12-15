@@ -1,13 +1,15 @@
 {
   "name": "trust-nothing-skills",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Guardrails for coding agents: detectors that catch faked tests, scope drift, and unsupported done-claims with exit-code verdicts.",
   "skills": "./.agents/skills/",
   "interface": {
     "displayName": "Trust Nothing Skills",
     "shortDescription": "Exit-code guardrails for coding agents",
     "category": "Productivity",
-    "capabilities": ["Instructions"],
+    "capabilities": [
+      "Instructions"
+    ],
     "defaultPrompts": [
       "Fix the failing tests without touching the tests",
       "Review this diff for scope drift",

@@ -22,7 +22,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 REF_RE = re.compile(
     r"\b(?:scripts|references|evals|tests)/[\w./-]+\.(?:py|md|sh|json|ya?ml|txt)"
@@ -112,6 +112,44 @@ def run_skill_tests(skill_dir: Path) -> tuple[bool, str]:
     return ok, " | ".join(outputs)
 
 
+def pack_checks(root: Path) -> list[str]:
+    """Repo-level checks: manifests/hooks JSON validity + README links."""
+    errors: list[str] = []
+    json_files = [
+        ".claude-plugin/plugin.json", ".claude-plugin/marketplace.json",
+        ".codex-plugin/plugin.json", ".agents/plugins/marketplace.json",
+        "skills.sh.json", "hooks/hooks.json",
+    ]
+    parsed = {}
+    for rel in json_files:
+        p = root / rel
+        if not p.exists():
+            continue
+        try:
+            parsed[rel] = json.loads(p.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError) as e:
+            errors.append(f"{rel}: invalid JSON ({e})")
+    plugin = parsed.get(".claude-plugin/plugin.json") or {}
+    market = parsed.get(".claude-plugin/marketplace.json") or {}
+    entries = market.get("plugins") or []
+    if plugin and entries and entries[0].get("name") != plugin.get("name"):
+        errors.append("marketplace entry name != plugin.json name "
+                      f"({entries[0].get('name')} != {plugin.get('name')})")
+    for s in plugin.get("skills", []) or []:
+        rel = s[2:] if s.startswith("./") else s
+        if not (root / rel).exists():
+            errors.append(f"plugin.json skill path missing: {s}")
+    readme = root / "README.md"
+    if readme.exists():
+        for target in re.findall(r"\]\(([^)]+)\)", readme.read_text(encoding="utf-8")):
+            if target.startswith(("http://", "https://", "#", "mailto:")):
+                continue
+            path_part = target.split("#")[0]
+            if path_part and not (root / path_part).exists():
+                errors.append(f"README link target missing: {target}")
+    return errors
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Validate all pack skills.")
     ap.add_argument("--root", default=".")
@@ -123,6 +161,10 @@ def main(argv=None) -> int:
     root = Path(args.root).resolve()
 
     report: dict = {"root": str(root), "skills": {}, "ok": True}
+    pack_errors = pack_checks(root)
+    report["pack"] = pack_errors
+    if pack_errors:
+        report["ok"] = False
     if not (root / "LICENSE").exists():
         report["skills"]["<repo>"] = {"errors": ["LICENSE missing at repo root"]}
         report["ok"] = False
@@ -159,6 +201,12 @@ def main(argv=None) -> int:
                 if args.run_tests:
                     extra = f" [tests: {entry.get('tests', '')}]"
                 print(f"PASS {name}{extra}")
+        if pack_errors:
+            print("FAIL pack-level checks:")
+            for e in pack_errors:
+                print(f"  - {e}")
+        else:
+            print("PASS pack-level checks (manifests, hooks, README links)")
         print("ALL PASS" if report["ok"] else "FAILURES PRESENT")
     return 0 if report["ok"] else 1
 

@@ -4,6 +4,14 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## Phase 7 — final audit & release
+
+- Validator 1.3.0: pack-level checks (manifest/hook JSON validity,
+  marketplace↔plugin name alignment, skill paths exist, README link
+  integrity) — broken manifests or dead links now fail validation
+- Plugin manifests bumped to 1.1.0; tagged release v1.1.0
+- Final totals: 137 skill tests + 10 validator tests = 147, all green
+
 ## Phase 6 — README v-max
 
 - Benchmark section with real Phase-4 results + caveats, linking

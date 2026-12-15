@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
-from validate_skills import parse_frontmatter, validate_skill  # noqa: E402,F401  # type: ignore[import-not-found]
+from validate_skills import pack_checks, parse_frontmatter, validate_skill  # noqa: E402,F401  # type: ignore[import-not-found]
 
 
 def make_skill(root: Path, name="demo-skill", desc="Use when testing.",
@@ -85,6 +85,24 @@ class ValidatorTests(unittest.TestCase):
             (md.parent / "scripts" / "demo.py").unlink()
             errs = validate_skill(md, Path(td))
             self.assertTrue(any("demo.py" in e for e in errs), errs)
+
+
+    def test_pack_checks_catch_broken_json_and_dead_link(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / ".claude-plugin").mkdir()
+            (root / ".claude-plugin" / "plugin.json").write_text("{not json")
+            (root / "README.md").write_text("[x](missing-file.md)")
+            errs = pack_checks(root)
+            self.assertTrue(any("invalid JSON" in e for e in errs), errs)
+            self.assertTrue(any("missing-file.md" in e for e in errs), errs)
+
+    def test_pack_checks_clean_minimal(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "README.md").write_text("[ok](CHANGELOG.md)")
+            (root / "CHANGELOG.md").write_text("# x\n")
+            self.assertEqual(pack_checks(root), [])
 
 
 if __name__ == "__main__":
