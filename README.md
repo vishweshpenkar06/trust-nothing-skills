@@ -66,7 +66,7 @@ assertion, skips the test, updates the snapshot blind — and reports
 success. MergeReady-Bench found **<43% of test-passing agent fixes
 are actually merge-ready**.
 
-**The fix:** [`dont-touch-the-tests`](#s1-) — a
+**The fix:** [`dont-touch-the-tests`](#s1) — a
 test-honesty guard whose detector reads your diff and names the
 cheat pattern by file and line.
 
@@ -269,7 +269,7 @@ you should see a cheat caught at exit 3 and an honest fix at exit 0.
 
 | # | Skill | Stops | Detector | Tests |
 |---|---|---|---|---:|
-| 1 | [`dont-touch-the-tests`](#s1-) ⭐ | Weakened/deleted/skipped tests | `check_test_diff.py` | 32 |
+| 1 | [`dont-touch-the-tests`](#s1) ⭐ | Weakened/deleted/skipped tests | `check_test_diff.py` | 32 |
 | 2 | [`stay-in-lane`](#s2) | Drive-by edits, unapproved HOLD paths | `check_scope.py` | 21 |
 | 3 | [`show-your-work`](#s3) | Unsupported "done" claims | `check_proof.py` | 15 |
 | 4 | [`delete-first`](#s4) | Bloat: adding where deletion suffices | `check_net_lines.py` | 8 |
