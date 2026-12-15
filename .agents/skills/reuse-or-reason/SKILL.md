@@ -9,13 +9,13 @@ description: >-
   versions of the same thing. Every new public definition needs a
   one-line justification. Not for genuinely new domain concepts with
   no plausible existing counterpart (say so, with the search shown).
+  If stay-in-lane already declared scope, run this inside it — reuse decides what goes in those files.
 license: MIT
 compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: simplification
   version: 1.2.0
-  If stay-in-lane already declared scope, run this inside it — reuse decides what goes in those files.
 
 ---
 

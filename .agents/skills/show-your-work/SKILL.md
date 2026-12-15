@@ -9,13 +9,13 @@ description: >-
   actually run that", or catches an unsupported claim. Not for pure
   discussion/ideas with no code change, or trivial one-line answers
   where the user can see the result in the reply itself.
+  Prefer stay-in-lane first when the question is scope; this skill governs proof at the end.
 license: MIT
 compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: verification
   version: 1.3.0
-  Prefer stay-in-lane first when the question is scope; this skill governs proof at the end.
 
 ---
 

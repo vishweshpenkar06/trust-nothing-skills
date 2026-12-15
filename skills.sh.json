@@ -1,0 +1,26 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "notGrouped": "bottom",
+  "groupings": [
+    {
+      "title": "Guardrails",
+      "description": "Stop the fake-green, the drift, and the shim pile-up.",
+      "skills": ["dont-touch-the-tests", "stay-in-lane", "replace-dont-patch"]
+    },
+    {
+      "title": "Proof",
+      "description": "Evidence for claims, numbers, and sessions.",
+      "skills": ["show-your-work", "prove-the-numbers", "session-forensics"]
+    },
+    {
+      "title": "Simplicity",
+      "description": "Less code, reused code, retired code.",
+      "skills": ["delete-first", "reuse-or-reason"]
+    },
+    {
+      "title": "Trust & Safety",
+      "description": "Vet what you install; quarantine what you remember.",
+      "skills": ["vet-the-skill", "memory-quarantine"]
+    }
+  ]
+}

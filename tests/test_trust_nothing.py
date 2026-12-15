@@ -13,6 +13,7 @@ def load(name, path):
     from importlib.machinery import SourceFileLoader
     spec = importlib.util.spec_from_loader(
         name, SourceFileLoader(name, str(path)))
+    assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

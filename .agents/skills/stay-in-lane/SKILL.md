@@ -9,13 +9,13 @@ description: >-
   before touching DB migrations/schema, auth, secrets, CI/deploy config,
   or money code. Not for greenfield projects with no existing files, or
   tasks where the user explicitly asks for a wide refactor/audit.
+  Prefer this over show-your-work when the question is which files may change.
 license: MIT
 compatibility: opencode, claude-code, codex, cursor
 metadata:
   audience: all-developers
   workflow: verification
   version: 1.3.0
-  Prefer this over show-your-work when the question is which files may change.
 
 ---
 

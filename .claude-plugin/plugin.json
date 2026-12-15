@@ -1,0 +1,25 @@
+{
+  "name": "trust-nothing-skills",
+  "version": "1.0.0",
+  "description": "Guardrails for coding agents: detectors that catch faked tests, scope drift, unsupported done-claims, bloat, shims, unvetted skills, wrong numbers, looping sessions, and poisoned memory. Every verdict is an exit code.",
+  "author": {
+    "name": "vishweshpenkar06",
+    "url": "https://github.com/vishweshpenkar06"
+  },
+  "homepage": "https://github.com/vishweshpenkar06/trust-nothing-skills",
+  "repository": "https://github.com/vishweshpenkar06/trust-nothing-skills",
+  "license": "MIT",
+  "keywords": ["agent-skills", "guardrails", "verification", "claude-code"],
+  "skills": [
+    "./.agents/skills/dont-touch-the-tests",
+    "./.agents/skills/stay-in-lane",
+    "./.agents/skills/show-your-work",
+    "./.agents/skills/delete-first",
+    "./.agents/skills/reuse-or-reason",
+    "./.agents/skills/replace-dont-patch",
+    "./.agents/skills/vet-the-skill",
+    "./.agents/skills/prove-the-numbers",
+    "./.agents/skills/session-forensics",
+    "./.agents/skills/memory-quarantine"
+  ]
+}

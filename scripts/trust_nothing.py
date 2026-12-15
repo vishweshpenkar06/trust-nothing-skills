@@ -49,6 +49,7 @@ def load_validator():
     from importlib.machinery import SourceFileLoader
     spec = importlib.util.spec_from_loader(
         "validate_skills", SourceFileLoader("validate_skills", str(path)))
+    assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

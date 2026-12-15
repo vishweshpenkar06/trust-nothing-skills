@@ -4,6 +4,18 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## Phase 2 — native distribution
+
+- Claude plugin + marketplace manifests (source "./", all 10 skills
+  explicitly listed), Codex plugin manifest + marketplace, root
+  AGENTS.md router, INSTALL.md single install source, canonical
+  install-block, skills.sh.json groupings (Guardrails/Proof/
+  Simplicity/Trust & Safety)
+- FIX (caught by live `npx skills add --list`): Phase-0 trigger
+  appends broke YAML frontmatter in 3 skills — skills.sh skipped
+  them entirely. Sentences moved inside description blocks; local
+  YAML + remote installer re-verified (Found 10)
+
 ## Phase 1 — unified CLI + installer
 
 - `scripts/trust_nothing.py`: `check` (all applicable detectors, one
