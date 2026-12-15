@@ -9,7 +9,12 @@
   "homepage": "https://github.com/vishweshpenkar06/trust-nothing-skills",
   "repository": "https://github.com/vishweshpenkar06/trust-nothing-skills",
   "license": "MIT",
-  "keywords": ["agent-skills", "guardrails", "verification", "claude-code"],
+  "keywords": [
+    "agent-skills",
+    "guardrails",
+    "verification",
+    "claude-code"
+  ],
   "skills": [
     "./.agents/skills/dont-touch-the-tests",
     "./.agents/skills/stay-in-lane",
@@ -21,5 +26,8 @@
     "./.agents/skills/prove-the-numbers",
     "./.agents/skills/session-forensics",
     "./.agents/skills/memory-quarantine"
+  ],
+  "hooks": [
+    "./hooks/hooks.json"
   ]
 }

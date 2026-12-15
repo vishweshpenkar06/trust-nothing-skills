@@ -1,0 +1,31 @@
+{
+  "description": "trust-nothing-skills guards: SessionStart router injection + PreToolUse edit guard (fail-open; TRUST_NOTHING_DISABLE=1 turns off)",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/router_inject.py\"",
+            "timeout": 15,
+            "statusMessage": "Loading trust-nothing router..."
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/guard_edit.py\"",
+            "timeout": 15,
+            "statusMessage": "Checking edit against trust-nothing guards..."
+          }
+        ]
+      }
+    ]
+  }
+}

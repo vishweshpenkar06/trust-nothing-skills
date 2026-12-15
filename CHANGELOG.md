@@ -4,6 +4,16 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## Phase 3 — hooks auto-wiring
+
+- Claude hooks (`hooks/hooks.json`, wired in plugin.json): SessionStart
+  router injection (survives compaction) + PreToolUse Edit/Write guard
+  (`hooks/guard_edit.py`): denies assertion-stripping test edits and
+  unapproved HOLD paths, fail-open everywhere, TRUST_NOTHING_DISABLE opt-out
+- OpenCode plugin (`.opencode/plugins/trust-nothing.mjs`, dual-shape,
+  node-checked) mirroring the same guard; Cursor always-apply rule
+- `tests/test_hooks.py`: 7 tests incl. garbage-input fail-open proof
+
 ## Phase 2 — native distribution
 
 - Claude plugin + marketplace manifests (source "./", all 10 skills

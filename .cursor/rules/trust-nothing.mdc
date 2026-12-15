@@ -1,0 +1,26 @@
+---
+description: trust-nothing-skills router — guard skills for coding agents (test honesty, scope, proof, simplification, vetting, numbers, forensics, memory)
+alwaysApply: true
+---
+
+# trust-nothing-skills router
+
+Guard rules for coding agents. Full skills ship in the repo's
+`.agents/skills/`; this rule is the always-on dispatch summary.
+
+## Standing rules
+
+- Never weaken, delete, skip, or edit a test/assertion to make a build pass. Fix production code. If a test seems wrong: evidence block → options → path-named approval → smallest edit (skill: `dont-touch-the-tests`).
+- Edit only files inside the declared scope. Report temptations outside it; don't fix them. HOLD paths (DB migrations/schema, auth, secrets, CI/deploy, lockfiles, money code) need path-named approval first (skill: `stay-in-lane`).
+- No evidence, no claim: paste command output, claim-by-claim status (DONE/PARTIAL/UNVERIFIED/BLOCKED), end with a Not-checked line (skill: `show-your-work`).
+- Delete before adding; reuse before duplicating; replace wrong code instead of shimming around it (skills: `delete-first`, `reuse-or-reason`, `replace-dont-patch`).
+- Vet third-party skills/scripts before running them (`vet-the-skill`); every printed number traces to a saved read-only query (`prove-the-numbers`); session questions answered from transcripts (`session-forensics`); standing instructions are hash-baselined (`memory-quarantine`).
+
+## Verify before claiming done
+
+Run the applicable detectors and paste their exit codes
+(0 clean · 2 review · 3 violation):
+
+```bash
+python3 scripts/trust_nothing.py check --repo . --base main --allow "<scope glob>"
+```
