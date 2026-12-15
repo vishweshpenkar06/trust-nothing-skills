@@ -4,6 +4,14 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## Phase 1 — unified CLI + installer
+
+- `scripts/trust_nothing.py`: `check` (all applicable detectors, one
+  verdict), `doctor` (pack self-audit), `list`; 4 unit tests
+- `./setup`: per-host symlink/copy installer (claude/codex/cursor/
+  opencode, global/project, --dry-run/--force/--uninstall), never
+  overwrites foreign dirs without --force, prints every path
+
 ## Phase 0 — truth sweep
 
 - Fixed dead README anchors, `itemmdash;` corruption, stale eval

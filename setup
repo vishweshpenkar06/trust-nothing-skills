@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Installer for trust-nothing-skills into agent skill directories.
+
+Usage:
+  ./setup [--host auto|claude|codex|cursor|opencode|all]
+          [--global | --project DIR] [--copy] [--force] [--dry-run]
+          [--uninstall]
+
+Default: global install (all detected hosts). Symlinks by default
+(--copy to duplicate). Never overwrites a non-symlink destination
+unless --force. Prints every path written. Stdlib-only.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import sys
+from pathlib import Path
+
+VERSION = "1.0.0"
+ROOT = Path(__file__).resolve().parent
+SKILLS = ROOT / ".agents" / "skills"
+
+
+def skill_names():
+    return sorted(p.name for p in SKILLS.iterdir() if (p / "SKILL.md").exists())
+
+
+def host_targets(host: str, global_install: bool, project: Path):
+    """Yield (host, destination_dir) for a host scope."""
+    home = Path.home()
+    if host == "opencode":
+        return home / ".config/opencode/skills" if global_install \
+            else project / ".opencode" / "skills"
+    if host == "claude":
+        return home / ".claude/skills" if global_install \
+            else project / ".claude" / "skills"
+    if host == "codex":
+        base = Path(os.environ.get("CODEX_HOME", home / ".codex"))
+        return base / "skills" if global_install else project / ".codex" / "skills"
+    if host == "cursor":
+        # Cursor reads project rules; global target is ~/.cursor/rules
+        return home / ".cursor/rules" if global_install \
+            else project / ".cursor" / "rules"
+    raise ValueError(host)
+
+
+def detect_hosts(global_install: bool, project: Path):
+    home = Path.home()
+    found = []
+    probes = {
+        "claude": [home / ".claude", project / ".claude"],
+        "codex": [Path(os.environ.get("CODEX_HOME", home / ".codex"))],
+        "opencode": [home / ".config/opencode", project / ".opencode"],
+        "cursor": [home / ".cursor", project / ".cursor"],
+    }
+    for host, dirs in probes.items():
+        if any(d.exists() for d in dirs):
+            found.append(host)
+    return found
+
+
+def plan_installs(hosts, global_install, project, copy=False, force=False):
+    """Pure planner: list of (host, src, dst, action)."""
+    plan = []
+    for host in hosts:
+        dest_root = host_targets(host, global_install, project)
+        for name in skill_names():
+            src = SKILLS / name
+            dst = dest_root / name
+            if dst.is_symlink():
+                action = "skip-link-ok" if dst.resolve() == src.resolve() else "relink"
+            elif dst.exists():
+                action = "overwrite" if force else "conflict-skip"
+            else:
+                action = "copy" if copy else "link"
+            plan.append((host, src, dst, action))
+    return plan
+
+
+def execute(plan, dry_run=False):
+    done = []
+    for host, src, dst, action in plan:
+        if action in ("skip-link-ok", "conflict-skip"):
+            print(f"skip ({action}): {dst}")
+            continue
+        print(f"{action}: {src} -> {dst}")
+        if dry_run:
+            continue
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if dst.is_symlink() or dst.exists():
+            if dst.is_dir() and not dst.is_symlink():
+                shutil.rmtree(dst)
+            else:
+                dst.unlink()
+        if action == "copy":
+            shutil.copytree(src, dst)
+        else:
+            dst.symlink_to(src, target_is_directory=True)
+        done.append(dst)
+    return done
+
+
+def uninstall(hosts, global_install, project):
+    removed = []
+    for host in hosts:
+        dest_root = host_targets(host, global_install, project)
+        for name in skill_names():
+            dst = dest_root / name
+            if dst.is_symlink() and dst.resolve() == (SKILLS / name).resolve():
+                dst.unlink()
+                removed.append(dst)
+                print(f"removed link: {dst}")
+    return removed
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="Install trust-nothing-skills into agent skill dirs.")
+    ap.add_argument("--host", default="auto",
+                    choices=["auto", "claude", "codex", "cursor", "opencode", "all"])
+    ap.add_argument("--global", dest="global_install", action="store_true", default=True)
+    ap.add_argument("--project", default=None,
+                    help="install into this project dir instead of global")
+    ap.add_argument("--copy", action="store_true")
+    ap.add_argument("--force", action="store_true")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--uninstall", action="store_true")
+    ap.add_argument("--version", action="version", version=f"setup {VERSION}")
+    args = ap.parse_args(argv)
+
+    project = Path(args.project).resolve() if args.project else Path.cwd()
+    global_install = args.project is None
+    if args.host == "auto":
+        hosts = detect_hosts(global_install, project) or ["opencode"]
+    elif args.host == "all":
+        hosts = ["claude", "codex", "cursor", "opencode"]
+    else:
+        hosts = [args.host]
+
+    if args.uninstall:
+        removed = uninstall(hosts, global_install, project)
+        print(f"uninstalled {len(removed)} link(s)")
+        return 0
+
+    plan = plan_installs(hosts, global_install, project,
+                         copy=args.copy, force=args.force)
+    execute(plan, dry_run=args.dry_run)
+    conflicts = [p for p in plan if p[3] == "conflict-skip"]
+    if conflicts:
+        print(f"WARNING: {len(conflicts)} destination(s) exist and are not "
+              f"ours — skipped. Re-run with --force to overwrite.")
+    print("done. Restart your agent to load the skills.")
+    return 1 if conflicts else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
