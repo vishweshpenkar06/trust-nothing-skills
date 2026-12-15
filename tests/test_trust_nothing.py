@@ -38,13 +38,13 @@ class CliTests(unittest.TestCase):
             home = Path(td)
             dest = home / ".config/opencode/skills/dont-touch-the-tests"
             dest.mkdir(parents=True)
-            plan = setup_mod.plan_installs(["opencode"], True, home)
+            plan = setup_mod.plan_installs(["opencode"], True, home, home=home)
             mine = [p for p in plan if p[2] == dest]
             self.assertEqual(mine[0][3], "conflict-skip")
 
     def test_plan_links_for_fresh_targets(self):
         with tempfile.TemporaryDirectory() as td:
-            plan = setup_mod.plan_installs(["opencode"], True, Path(td))
+            plan = setup_mod.plan_installs(["opencode"], True, Path(td), home=Path(td))
             actions = {p[3] for p in plan}
             self.assertEqual(actions, {"link"})
 

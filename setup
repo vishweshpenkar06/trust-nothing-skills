@@ -27,9 +27,9 @@ def skill_names():
     return sorted(p.name for p in SKILLS.iterdir() if (p / "SKILL.md").exists())
 
 
-def host_targets(host: str, global_install: bool, project: Path):
+def host_targets(host: str, global_install: bool, project: Path, home=None):
     """Yield (host, destination_dir) for a host scope."""
-    home = Path.home()
+    home = home or Path.home()
     if host == "opencode":
         return home / ".config/opencode/skills" if global_install \
             else project / ".opencode" / "skills"
@@ -61,11 +61,12 @@ def detect_hosts(global_install: bool, project: Path):
     return found
 
 
-def plan_installs(hosts, global_install, project, copy=False, force=False):
+def plan_installs(hosts, global_install, project, copy=False, force=False,
+                  home=None):
     """Pure planner: list of (host, src, dst, action)."""
     plan = []
     for host in hosts:
-        dest_root = host_targets(host, global_install, project)
+        dest_root = host_targets(host, global_install, project, home=home)
         for name in skill_names():
             src = SKILLS / name
             dst = dest_root / name
