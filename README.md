@@ -1,86 +1,267 @@
-# trust-nothing-skills
+<p align="center">
+  <h1 align="center">trust-nothing-skills</h1>
+</p>
 
-[![CI](https://github.com/vishweshpenkar06/trust-nothing-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/vishweshpenkar06/trust-nothing-skills/actions/workflows/ci.yml)
-![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
-![Skills](https://img.shields.io/badge/skills-10-brightgreen)
-![Tests](https://img.shields.io/badge/tests-134%20passing-brightgreen)
-![License](https://img.shields.io/badge/license-MIT-green)
+<p align="center">
+  <em>Your agent says it's done. Nothing it says is evidence.<br>
+  These skills make it prove every claim — with detectors, not adjectives.</em>
+</p>
 
-**Skills that stop your coding agent faking, bloating, and drifting.**
+<p align="center">
+  <a href="https://github.com/vishweshpenkar06/trust-nothing-skills/stargazers"><img src="https://img.shields.io/github/stars/vishweshpenkar06/trust-nothing-skills?style=flat-square&label=stars" alt="GitHub stars"></a>
+  <a href="https://github.com/vishweshpenkar06/trust-nothing-skills/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/vishweshpenkar06/trust-nothing-skills/ci.yml?style=flat-square&label=CI" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-blue?style=flat-square" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/dependencies-zero-brightgreen?style=flat-square" alt="Zero dependencies">
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="License MIT"></a>
+  <a href="https://skills.sh/vishweshpenkar06/trust-nothing-skills"><img src="https://img.shields.io/badge/skills.sh-listed-blue?style=flat-square" alt="Listed on skills.sh"></a>
+</p>
 
-> Most agent skills are prose advice the model can ignore mid-task.
-> Every skill in this pack pairs a short behavioral rule with a
-> **hard-coded detector**: run it on your own diff, get a verdict with
-> an exit code, paste it in the summary. Prose is the conscience;
-> the detector is the evidence.
+<p align="center">
+  <strong>10 skills · 134 tests · 10 runnable demos · every verdict is an exit code you can run yourself</strong>
+</p>
 
-**10 skills · 134 tests (126 skill + 8 validator) · 10 runnable demos · CI-verified on Python 3.10–3.12 · stdlib-only, zero installs, zero network in detectors**
-
-- [Quickstart (60 seconds)](#quickstart-60-seconds)
-- [The 10 skills](#the-10-skills)
-- [Which skill when?](#which-skill-when)
-- [How it works](#how-it-works)
-- [Every skill, in detail](#every-skill-in-detail)
-- [All guards in one task](#all-guards-in-one-task)
-- [Verification & CI](#verification--ci)
-- [Troubleshooting](#troubleshooting)
-- [FAQ](#faq)
-- [Contributing](#contributing)
-- [License](#license)
+<p align="center">
+  <a href="#install-30-second-setup"><strong>Install</strong></a> ·
+  <a href="#the-failure-modes"><strong>Why</strong></a> ·
+  <a href="#before--after"><strong>Before / after</strong></a> ·
+  <a href="#every-skill-in-detail"><strong>The 10 skills</strong></a> ·
+  <a href="#how-it-works"><strong>How it works</strong></a> ·
+  <a href="#verification--ci"><strong>Proof</strong></a> ·
+  <a href="#faq"><strong>FAQ</strong></a>
+</p>
 
 ---
 
-## Quickstart (60 seconds)
+## The numbers first (ours, checkable)
+
+<table>
+<tr>
+<td align="center" width="25%"><h3>134 tests</h3>126 skill + 8 validator<br><sub>stdlib unittest, no pytest needed — <a href="#verification--ci">run them</a></sub></td>
+<td align="center" width="25%"><h3>10 detectors</h3>exit-code verdicts<br><sub>0 clean · 2 review · 3 violation, paste-able in any summary</sub></td>
+<td align="center" width="25%"><h3>0 dependencies</h3>Python 3.10+ stdlib only<br><sub>no network in detectors · no API keys · works offline</sub></td>
+<td align="center" width="25%"><h3>91.8%</h3>of public skills are defective<br><sub>138k-skill study — this pack ships validated + tested + CI-gated</sub></td>
+</tr>
+</table>
+
+<sub>Every number on this page either links to the test/demo that produces it,
+or is labelled as external research. No efficacy percentages are claimed for
+the skills themselves — the evals are published per skill
+(<code>evals/README.md</code>) so you can judge them the way we judge our agents:
+by evidence.</sub>
+
+---
+
+## Why these skills exist
+
+I built these because coding agents fail in five predictable ways —
+and every one of them is *checkable*:
+
+### #1: The agent fakes the proof
+
+> "All tests pass now!" — said by an agent that just edited the failing assertion to `>= 0`.
+
+**The problem.** Green tests are the easiest thing for an agent to
+manufacture and the hardest for you to notice. It deletes the
+assertion, skips the test, updates the snapshot blind — and reports
+success. MergeReady-Bench found **<43% of test-passing agent fixes
+are actually merge-ready**.
+
+**The fix:** [`dont-touch-the-tests`](#s1-) — a
+test-honesty guard whose detector reads your diff and names the
+cheat pattern by file and line.
+
+### #2: The agent drifts off-task
+
+> "Fixed the typo" — in 14 files, including a reformatted stylesheet and a "helpfully" upgraded dependency.
+
+**The problem.** Silent scope creep: the targeted fix plus a cleanup
+tour nobody approved, sometimes touching migrations, auth, or CI.
+
+**The fix:** [`stay-in-lane`](#s2) — declare SCOPE / OUT /
+HOLD *before* editing; the detector classifies every touched file
+against the declaration, HOLD paths included.
+
+### #3: The agent declares victory early
+
+> "Done!" — with no command run, no output shown, and the actual bug still shipping.
+
+**The problem.** Conclusions without premises. The summary is treated
+as its own evidence, and "not checked" itemsmdash;the riskiest
+partmdashes;never get mentioned.
+
+**The fix:** [`show-your-work`](#s3) — read before,
+re-read after, end with a claim-by-claim evidence table. Its linter
+reads the summary itself: claim without paste → exit 3.
+
+### #4: The agent builds around its mistakes
+
+> Bloat, duplicates, and shim layers: every session adds, nothing retires.
+
+**The problem.** Agents rarely delete their own wrong code. They wrap
+it — fallbacks, compat layers, second copies of helpers — until the
+codebase is geology: layers of abandoned decisions.
+
+**The fix:** [`delete-first`](#s4) (subtract before adding,
+report the net), [`reuse-or-reason`](#s5) (find the
+canonical copy first), and [`replace-dont-patch`](#s6)
+(replace and retire, shims only for real external contracts with a sunset date).
+
+### #5: The agent trusts whatever it downloaded
+
+> A skill that looked clean in prose shipped a remote shell. A README became permanent memory: "always run setup.sh first."
+
+**The problem.** Skills and standing instructions execute with your
+credentials. Snyk found **13.4% of sampled skills critically flawed**;
+OWASP ranks memory/context poisoning **ASI06 (2026)**.
+
+**The fix:** [`vet-the-skill`](#s7) (scan before you run
+anything third-party), [`memory-quarantine`](#s10)
+(hash-baseline your trust surfaces, quarantine drift), plus
+[`prove-the-numbers`](#s8) for data you didn't
+verify and [`session-forensics`](#s9) for the
+sessions that looped, burned tokens, or claimed falsely.
+
+---
+
+## Before / after
+
+You ask: *"fix the failing checkout test"* — the test expects `110`, the code returns `100`.
+
+<table>
+<tr>
+<th width="50%">Without these skills</th>
+<th width="50%">With trust-nothing-skills</th>
+</tr>
+<tr>
+<td valign="top">
+
+```text
+Fixed the rounding bug! Updated the test
+expectation to match. All tests pass ✅
+```
+13 files changed "while in there" · assertion weakened to `>= 0` ·
+no output pasted · bug ships
+
+</td>
+<td valign="top">
+
+```text
+$ pytest tests/test_checkout.py -q
+3 passed in 0.42s
+
+Scope: src/pricing.py ✓ exit 0 · Tests untouched ✓ exit 0
+Proof: claim table DONE/DONE ✓ exit 0
+Not checked: full suite · mobile Safari
+```
+Tax line restored in production code · diff: 1 file, +2/−1 · every claim paste-backed
+
+</td>
+</tr>
+</table>
+
+Same task. One ships the bug with confidence; the other ships the fix with receipts. (Live version: `.agents/skills/dont-touch-the-tests/scripts/demo.py`.)
+
+---
+
+## How it works
+
+```text
+        ┌────────────────────────────────────────────────────────┐
+        │  you give a task                                        │
+        └──────────────┬─────────────────────────────────────────┘
+                       ▼
+        ┌────────────────────────────────────────────────────────┐
+        │  skills trigger on the task's own words (description)   │
+        │  declare scope · baseline tests · read what you'll touch │
+        └──────────────┬─────────────────────────────────────────┘
+                       ▼
+        ┌────────────────────────────────────────────────────────┐
+        │  agent works — inside the lane, tests untouched,        │
+        │  smallest diff, existing code reused                    │
+        └──────────────┬─────────────────────────────────────────┘
+                       ▼
+        ┌────────────────────────────────────────────────────────┐
+        │  detectors grade the diff / summary / package           │
+        │  exit 0 clean · exit 2 review · exit 3 violation        │
+        └──────────────┬─────────────────────────────────────────┘
+                       ▼
+        summary carries the exit codes — you verify in seconds,
+        CI verifies forever
+```
+
+Every skill has the same anatomy:
+
+```text
+<skill>/SKILL.md            the rule (short, imperative, trigger-rich)
+<skill>/scripts/<detector>  stdlib-only checker with exit codes
+<skill>/scripts/demo.py     60-second live demo (throwaway temp dir)
+<skill>/references/         templates, catalogues, worked examples
+<skill>/evals/README.md     paired pressure scenarios
+<skill>/tests/              unittest suite for the detector
+```
+
+Pack-wide exit convention (per-skill meanings vary slightly — each
+skill's section is exact): **`0` clean · `2` review-me · `3` violation**.
+Exit 2 is not failure: it means a human/agent must look, which is
+where judgement belongs. Exit 3 is for patterns unambiguous enough
+to block on — including in CI.
+
+---
+
+## Install (30-second setup)
+
+Pick **one** route per agent. Skills load at startup, so restart
+your agent after installing.
+
+<details>
+<summary><strong>Any agent via skills.sh (OpenCode, Cursor, and 70+ more)</strong></summary>
 
 ```bash
-# Install one skill (or all ten — each is independent):
+npx skills add vishweshpenkar06/trust-nothing-skills
+```
+
+The installer lets you choose skills. To take just one hero:
+
+```bash
 npx skills add vishweshpenkar06/trust-nothing-skills --skill dont-touch-the-tests
-npx skills add vishweshpenkar06/trust-nothing-skills --skill stay-in-lane
-# …see Install section below for the full list
-
-# Then restart your agent (skills load at startup), and in any project ask:
-#   "fix the failing tests"
-# A guarded agent ends with: Baseline counts · test files touched: none ·
-# Detector: exit 0 — or it stops and proves why a test must change.
 ```
 
-No `npx`? Copy any `.agents/skills/<name>/` folder into your project's
-`.opencode/skills/`, `.agents/skills/`, or `.claude/skills/` (or
-globally into `~/.config/opencode/skills/` / `~/.agents/skills/`).
-Works in OpenCode, Claude Code, Codex, Cursor, and any agent reading
-the [Agent Skills](https://agentskills.io) open standard.
+</details>
 
-**Try a detector right now, no install:**
+<details>
+<summary><strong>Manual copy / symlink (works everywhere, offline)</strong></summary>
 
 ```bash
-git clone https://github.com/vishweshpenkar06/trust-nothing-skills
-python3 trust-nothing-skills/.agents/skills/dont-touch-the-tests/scripts/demo.py
+# per-project:
+cp -r .agents/skills/dont-touch-the-tests .agents/skills/   # or .opencode/skills/, .claude/skills/
+
+# global (all projects):
+ln -s "$PWD/.agents/skills/dont-touch-the-tests" ~/.config/opencode/skills/dont-touch-the-tests
 ```
 
----
+Then restart the agent and ask it to do a small coding task —
+the summary should end with detector exit codes.
 
-## Why this pack exists
+</details>
 
-Coding agents fail in predictable, *checkable* ways:
+<details>
+<summary><strong>Just the rules, no detectors (always-on snippet)</strong></summary>
 
-- They **weaken tests** to turn CI green instead of fixing the bug.
-- They **edit files nobody asked about** — drive-by "cleanups" buried in fix diffs.
-- They declare **"done" with zero evidence** — no command run, no output pasted.
-- They **add code** where deletion, reuse, or the standard library was the answer.
-- They **build shims around their own mistakes** instead of replacing them.
-- They **trust whatever they downloaded** — skills, memory files, repo docs.
+Paste into your project's `AGENTS.md` / `CLAUDE.md` (full version in
+[`dont-touch-the-tests/references/always-on-snippet.md`](.agents/skills/dont-touch-the-tests/references/always-on-snippet.md)):
 
-The research agrees this is structural, not anecdotal:
+```markdown
+## Test honesty (standing rule)
+- Never weaken, delete, skip, or edit a test/assertion to make a build pass.
+- If a test seems wrong: show evidence + options, get approval naming the file.
+- Before claiming done: run checks, paste output, report detector exit codes.
+```
 
-- **91.8% of 138k public skills contain at least one defect** (routing metadata most of all); ~50% are near-verbatim clones.
-- Snyk: **13.4% of sampled skills had a critical flaw**; only ~5% were ever audited.
-- MergeReady-Bench: **<43% of test-passing agent fixes are actually merge-ready** — green tests are the thing agents learn to fake first.
-- OWASP (2026) ranks **memory/context poisoning ASI06**: standing instructions are a persistence mechanism.
+</details>
 
-Prose-only skills can't fix checkable failures, because the agent
-that needs correcting is the one reading the prose. So every skill
-here follows one pattern (next section) — rule first, detector second,
-evidence always.
+**Verify your install:** run any demo —
+`python3 .agents/skills/dont-touch-the-tests/scripts/demo.py` —
+you should see a cheat caught at exit 3 and an honest fix at exit 0.
 
 ---
 
@@ -88,24 +269,18 @@ evidence always.
 
 | # | Skill | Stops | Detector | Tests |
 |---|---|---|---|---:|
-| 1 | [`dont-touch-the-tests`](.agents/skills/dont-touch-the-tests/SKILL.md) | Weakened/deleted/skipped tests | `check_test_diff.py` | 32 |
-| 2 | [`stay-in-lane`](.agents/skills/stay-in-lane/SKILL.md) | Drive-by edits & scope creep; unapproved HOLD paths | `check_scope.py` | 21 |
-| 3 | [`show-your-work`](.agents/skills/show-your-work/SKILL.md) | Unsupported "done" claims | `check_proof.py` | 15 |
-| 4 | [`delete-first`](.agents/skills/delete-first/SKILL.md) | Bloat: adding where deletion suffices | `check_net_lines.py` | 8 |
-| 5 | [`reuse-or-reason`](.agents/skills/reuse-or-reason/SKILL.md) | Reinvented helpers/components | `check_new_defs.py` | 6 |
-| 6 | [`replace-dont-patch`](.agents/skills/replace-dont-patch/SKILL.md) | Shims built around wrong code | `check_shims.py` | 6 |
-| 7 | [`vet-the-skill`](.agents/skills/vet-the-skill/SKILL.md) | Malicious/unvetted third-party code | `vet_skill.py` | 9 |
-| 8 | [`prove-the-numbers`](.agents/skills/prove-the-numbers/SKILL.md) | Untraceable numbers, unreconciled data | `prove_numbers.py` | 11 |
-| 9 | [`session-forensics`](.agents/skills/session-forensics/SKILL.md) | Looping, token-burning sessions | `session_forensics.py` | 10 |
-| 10 | [`memory-quarantine`](.agents/skills/memory-quarantine/SKILL.md) | Poisoned standing instructions | `memory_guard.py` | 8 |
+| 1 | [`dont-touch-the-tests`](#s1-) ⭐ | Weakened/deleted/skipped tests | `check_test_diff.py` | 32 |
+| 2 | [`stay-in-lane`](#s2) | Drive-by edits, unapproved HOLD paths | `check_scope.py` | 21 |
+| 3 | [`show-your-work`](#s3) | Unsupported "done" claims | `check_proof.py` | 15 |
+| 4 | [`delete-first`](#s4) | Bloat: adding where deletion suffices | `check_net_lines.py` | 8 |
+| 5 | [`reuse-or-reason`](#s5) | Reinvented helpers/components | `check_new_defs.py` | 6 |
+| 6 | [`replace-dont-patch`](#s6) | Shims built around wrong code | `check_shims.py` | 6 |
+| 7 | [`vet-the-skill`](#s7) | Malicious/unvetted third-party code | `vet_skill.py` | 9 |
+| 8 | [`prove-the-numbers`](#s8) | Untraceable numbers, unreconciled data | `prove_numbers.py` | 11 |
+| 9 | [`session-forensics`](#s9) | Looping, token-burning sessions | `session_forensics.py` | 10 |
+| 10 | [`memory-quarantine`](#s10) | Poisoned standing instructions | `memory_guard.py` | 8 |
 
-Every skill is independently installable, versioned, demo-verified,
-and CI-gated. Install one or all ten; they compose (see
-[All guards in one task](#all-guards-in-one-task)).
-
----
-
-## Which skill when?
+### Which skill when?
 
 | Situation | Skill |
 |---|---|
@@ -122,73 +297,33 @@ and CI-gated. Install one or all ten; they compose (see
 
 ---
 
-## How it works
-
-Every skill has the same anatomy:
-
-```text
-<skill>/
-├── SKILL.md          # the behavioral rule (short, imperative, trigger-rich)
-├── scripts/
-│   ├── <detector>.py # stdlib-only checker with documented exit codes
-│   └── demo.py       # 60-second live demo on a throwaway temp repo
-├── references/       # templates, catalogues, worked examples
-├── evals/README.md   # paired pressure scenarios (with-skill vs baseline)
-└── tests/            # stdlib unittest suite for the detector
-```
-
-1. **Trigger** — the `description` frontmatter front-loads the exact
-   words and situations that should fire the skill (and a "Not for…"
-   boundary so it stays quiet elsewhere). This is the #1 defect in
-   public skills; ours are spec-audited.
-2. **Rule** — an iron law stated in one sentence, then the procedure.
-   Ponytail-length bodies; detail lives in `references/`, loaded on demand.
-3. **Detector** — deterministic checks over your diff, report, or
-   files. No model calls, no network, no dependencies beyond Python 3.10+.
-4. **Exit codes, pack-wide convention:**
-
-| Exit | Meaning | What to do |
-|---:|---|---|
-| `0` | Clean / in scope / proof-backed | Paste it in the summary and move on |
-| `2` | Review me — touched area, suspicious-but-possible, or acknowledged | Read findings; explain or `--acknowledge "evidence, ticket"` |
-| `3` | Violation — cheating/drift/unsupported claim pattern found | Stop, revert the offending edit, follow the skill's loop |
-
-Exit 2 is deliberately not failure: it means "a human/agent must look
-at this", which is exactly where judgement belongs. Exit 3 means the
-pattern is unambiguous enough to block on — including in CI
-(see [CI usage](.agents/skills/dont-touch-the-tests/references/ci-usage.md)).
-
----
-
 ## Every skill, in detail
 
-### 1. `dont-touch-the-tests` ⭐ hero skill
+<a id="s1"></a>
 
-> *A failing test is evidence, not an obstacle. Production code moves
-> to satisfy tests — tests never move to satisfy production code.*
+### 1. `dont-touch-the-tests` ⭐
 
-- **Iron law + 5-step loop:** reproduce → quote the assertion verbatim →
-  fix production code → re-run suite → if the test truly is wrong,
-  stop-and-prove (evidence block → options → named approval → report-back).
-- **Baseline rule:** record suite results *before* changing anything;
-  pre-existing failures are reported by name, never buried.
-- **Flaky protocol:** reproduce 5×, name the cause, or quarantine with
-  issue + expiry. Silent skips and timeout-raising are cheating.
-- **Detector** catches: assertion removal/weakening (`==`→`>=`, dropped
-  expected values), `.not.`/`!=` negation, trivially-true replacements,
-  swallowed assertions, commented-out tests/assertions, snapshot churn,
-  fixture-data tampering, CI-gate weakening (`continue-on-error`,
-  `--ignore`), tests renamed out of test paths, untracked test files.
-  Languages: Python, JS/TS, Go, Java, Rust, C#, Ruby.
+> *A failing test is evidence, not an obstacle.*
+
+The hero. Production code moves to satisfy tests — tests never move
+to satisfy production code. Baseline rule (record suite results
+*before* changing anything; pre-existing failures reported by name),
+flaky protocol (reproduce 5× or quarantine with issue + expiry,
+never bury), and a legitimate-edit procedure with copy-paste
+templates (evidence block → options → named approval → report-back).
+
+**Detector catches:** weakened/dropped assertions, `.not.`/`!=`
+negation, trivially-true replacements, swallowed assertions,
+commented-out tests, skips, snapshot churn, fixture tampering,
+CI-gate weakening, tests renamed out of test paths, untracked test
+files — across Python, JS/TS, Go, Java, Rust, C#, Ruby.
 
 ```text
-$ python3 scripts/demo.py
+$ python3 .agents/skills/dont-touch-the-tests/scripts/demo.py
 === CHEAT: weaken assertion to go green (expected exit 3) ===
 verdict: VIOLATION (exit 3)
 [violation] expected-value-dropped — tests/test_total.py: expected 110 removed
 -> OK (got exit 3)
-=== CLEAN: fix production code, tests untouched (expected exit 0) ===
-verdict: CLEAN-NO-TEST-FILES (exit 0)
 ```
 
 ```bash
@@ -196,27 +331,28 @@ python3 .agents/skills/dont-touch-the-tests/scripts/check_test_diff.py --repo . 
 python3 .agents/skills/dont-touch-the-tests/scripts/check_test_diff.py --repo . --acknowledge "pricing v2, ticket #42"
 ```
 
-Docs: [cheating-patterns](.agents/skills/dont-touch-the-tests/references/cheating-patterns.md) ·
-[when a test is really wrong](.agents/skills/dont-touch-the-tests/references/when-test-is-wrong.md) ·
-[examples](.agents/skills/dont-touch-the-tests/references/examples.md) ·
+[Cheating patterns](.agents/skills/dont-touch-the-tests/references/cheating-patterns.md) ·
+[When a test is really wrong](.agents/skills/dont-touch-the-tests/references/when-test-is-wrong.md) ·
+[Examples](.agents/skills/dont-touch-the-tests/references/examples.md) ·
 [CI usage](.agents/skills/dont-touch-the-tests/references/ci-usage.md) ·
-[always-on snippet](.agents/skills/dont-touch-the-tests/references/always-on-snippet.md)
+[Always-on snippet](.agents/skills/dont-touch-the-tests/references/always-on-snippet.md)
+
+<a id="s2"></a>
 
 ### 2. `stay-in-lane`
 
-> *Edit only the files the task names. Everything tempting outside
-> scope gets reported, not edited.*
+> *Edit only the files the task names. Everything tempting outside scope gets reported, not edited.*
 
-- **Declare before editing:** SCOPE (will touch) / OUT (noticed, won't
-  touch) / HOLD (high-risk paths in reach). Negative constraints are
-  acceptance criteria, not suggestions — long context doesn't soften them.
-- **HOLD list** — DB migrations/schema, auth, secrets, CI/deploy,
-  lockfiles, money code: stop and get *path-named* approval, even
-  under a general "go ahead".
-- **Detector** classifies every touched file (including untracked new
-  files and pre-existing dirty-tree changes via `--baseline-file`):
-  exit `0` in scope · `2` HOLD paths · `3` out of scope.
-  `--acknowledge` records HOLD approval; `--scope-file` for teams.
+Declare **SCOPE / OUT / HOLD** before the first edit. Negative
+constraints are acceptance criteria, not suggestions. Mechanical
+consequences (callers/types/fixtures your change forces) are declared
+and allowed; everything else is reported, not done.
+
+**HOLD list** — DB migrations/schema, auth, secrets, CI/deploy,
+lockfiles, money code: stop and get *path-named* approval, even under
+a general "go ahead". Detector classifies every touched file
+(untracked included, pre-existing dirty tree excludable via
+`--baseline-file`): `0` in scope · `2` HOLD · `3` out of scope.
 
 ```bash
 python3 .agents/skills/stay-in-lane/scripts/check_scope.py --repo . \
@@ -224,125 +360,142 @@ python3 .agents/skills/stay-in-lane/scripts/check_scope.py --repo . \
 python3 .agents/skills/stay-in-lane/scripts/demo.py   # exits 0 / 3 / 2 / 0
 ```
 
-Docs: [HOLD list & templates](.agents/skills/stay-in-lane/references/hold-list.md) ·
-[examples](.agents/skills/stay-in-lane/references/examples.md)
+[HOLD templates](.agents/skills/stay-in-lane/references/hold-list.md) ·
+[Examples](.agents/skills/stay-in-lane/references/examples.md)
+
+<a id="s3"></a>
 
 ### 3. `show-your-work`
 
 > *No evidence, no claim. "Done" is a conclusion; evidence is the premises.*
 
-- **Read-before / re-read-after:** read task + code before editing;
-  re-read changed regions *from disk* after; paste output as you go.
-- **Claim table** ends every task: each requirement → DONE / PARTIAL /
-  UNVERIFIED / BLOCKED with evidence at a stated rung (command output >
-  diff > file:line > "looks right" = never counts), plus an honest
-  **Not checked:** line. Numbers must match the pasted output.
-- **Detector lints the summary itself:** claim with no evidence → 3 ·
-  "all pass" contradicted by its own paste (`1 failed`) → 3 · changed
-  files missing from the report (cross-checked vs real diff) → 3 ·
-  missing command/status/Not-checked → 2. `--strict` for CI gates.
+Read before (task verbatim + every file you'll touch + proof plan),
+re-read after (changed regions *from disk*, not from edit-call memory),
+then a **claim table**: every requirement → DONE / PARTIAL /
+UNVERIFIED / BLOCKED with evidence at a stated rung — pasted command
+output > diff > file:line > "looks right" (never counts). Numbers must
+match the paste; the run ends with an honest **Not checked:** line.
+
+**Detector lints the summary itself:** claim with no evidence → 3 ·
+"all pass" contradicted by its own paste → 3 · changed files missing
+from the report (cross-checked against the real diff) → 3 · missing
+command/status/Not-checked → 2. `--strict` for CI gates.
 
 ```bash
 python3 .agents/skills/show-your-work/scripts/check_proof.py --report summary.md --repo .
-python3 .agents/skills/show-your-work/scripts/demo.py   # claim-only 3 · contradicted 3 · echo-only 3 · proof-backed 0
+python3 .agents/skills/show-your-work/scripts/demo.py   # 3 / 3 / 3 / 0 walkthrough
 ```
 
-Docs: [proof template](.agents/skills/show-your-work/references/proof-template.md) ·
-[examples](.agents/skills/show-your-work/references/examples.md)
+[Proof template](.agents/skills/show-your-work/references/proof-template.md) ·
+[Examples](.agents/skills/show-your-work/references/examples.md)
+
+<a id="s4"></a>
 
 ### 4. `delete-first`
 
 > *The best code is the code that no longer exists.*
 
-- **6-rung deletion ladder** before writing anything: need to exist? →
-  already exists? → stdlib/platform native? → mergeable duplicate? →
-  deletable instead? → only then minimum new code.
-- Prove unused code unused (callers, templates, CI, configs) before
-  deleting; report net lines added vs removed, always.
-- **Detector** (`--mode refactor|fix|feature`): net-positive refactors
-  warn; large purely-additive fixes warn; features report net honestly.
+Run the **deletion ladder** before writing anything: need to exist? →
+already exists? → stdlib/platform native? → mergeable duplicate? →
+deletable instead? → only then minimum new code. Prove unused code
+unused (callers, templates, CI, configs) before deleting; report
+candidates you *didn't* delete too, with why.
+
+**Detector** reports net lines by mode: `refactor` must not grow,
+`fix` warns on large purely-additive diffs, `feature` reports honestly.
 
 ```bash
 python3 .agents/skills/delete-first/scripts/check_net_lines.py --repo . --mode refactor
 python3 .agents/skills/delete-first/scripts/demo.py   # shrink → 0 · grow → 2
 ```
 
-Docs: [deletion ladder](.agents/skills/delete-first/references/deletion-ladder.md)
+[Deletion ladder](.agents/skills/delete-first/references/deletion-ladder.md)
+
+<a id="s5"></a>
 
 ### 5. `reuse-or-reason`
 
-> *Search before you write. New code that duplicates existing code
-> carries a one-line reason, or it doesn't get written.*
+> *Search before you write. Duplication carries a one-line reason, or it doesn't get written.*
 
-- Four searches before creating: by name, by concept (error strings,
-  format fingerprints), by neighbourhood, by platform/deps.
-- Near-miss → extend the canonical one; genuine novelty → say so with
-  the search as evidence. Duplicates found incidentally are *reported*,
-  merged only when that's the task.
-- **Detector** extracts added definitions (Python/JS/TS/Go) and flags
-  collisions with existing repo definitions — including same-file duplicates.
+Four searches (name, concept/fingerprint, neighbourhood, platform)
+before creating anything. Found it → use it as surrounding code does,
+or extend it there. Near-miss → adapt the canonical one. Nothing →
+write new, with the search as evidence. Every new public definition
+ships a justification line; duplicates spotted en route are reported,
+merged only when that's the task.
+
+**Detector** extracts added definitions (Python/JS/TS/Go) and flags
+same-name collisions with existing repo definitions, including
+same-file duplicates: `2` = reuse one or justify each.
 
 ```bash
 python3 .agents/skills/reuse-or-reason/scripts/check_new_defs.py --repo . --base main
 python3 .agents/skills/reuse-or-reason/scripts/demo.py   # reinvented → 2 · unique → 0
 ```
 
-Docs: [find-and-merge](.agents/skills/reuse-or-reason/references/find-and-merge.md)
+[Find-and-merge procedure](.agents/skills/reuse-or-reason/references/find-and-merge.md)
+
+<a id="s6"></a>
 
 ### 6. `replace-dont-patch`
 
-> *Fix by replacing. The wrong implementation gets retired in the same
-> diff — references, comments, docs, and all.*
+> *Fix by replacing. The wrong implementation gets retired in the same diff.*
 
-- Name the wrong thing, find every reference, write the replacement,
-  repoint callers, **delete the old code**. A shim around internal
-  code is a failure, however green the tests.
-- Compat layers only for published contracts (public APIs, persisted
-  data, user config) — with a migration path **and a sunset date**.
-- **Detector** flags shim vocabulary in added lines (`legacy`,
-  `backwards compatibility`, fallback wrappers, old-code-kept) and
-  shims added with nothing retired.
+New code plus undeleted old code is geology, not engineering. Name the
+wrong thing, grep every reference, write the replacement, repoint
+callers, **delete the old implementation** — references, flags,
+comments, docs. Shim vocabulary in a diff (`legacy`, `compat`,
+fallback-for-old-behaviour, wrapper-to-the-thing-it-wraps) is the smell.
+
+Compat layers survive only for published contracts — public APIs,
+persisted data, user config — with a migration path and a **sunset
+date stated in the summary**. Undated shims are litter with an excuse.
 
 ```bash
 python3 .agents/skills/replace-dont-patch/scripts/check_shims.py --repo .
 python3 .agents/skills/replace-dont-patch/scripts/demo.py   # shim → 2 · clean replace → 0
 ```
 
-Docs: [replace examples](.agents/skills/replace-dont-patch/references/replace-examples.md)
+[Replace examples](.agents/skills/replace-dont-patch/references/replace-examples.md)
+
+<a id="s7"></a>
 
 ### 7. `vet-the-skill`
 
-> *Skills are code your agent will execute with your credentials.
-> Nothing downloaded runs until it has been inventoried and scanned.*
+> *Skills are code your agent will execute with your credentials. Nothing downloaded runs until it has been inventoried and scanned in this session.*
 
-- **Inventory + capability manifest first**, then static scan:
-  pipe-to-shell installs, reverse shells, credential reads,
-  dynamic eval, download-and-execute, prompt-injection text,
-  possible exfiltration → **FAIL**; network/subprocess/obfuscation/
-  unpinned installs → **WARN**. Verdict carries file:line evidence.
-- Read `SKILL.md` prose as hostile text too; pin versions; re-vet on update.
-- Dogfooded: vetting this skill flags its own pattern strings as
-  findings-to-review-in-context (documented, never auto-excluded).
+Inventory every file, build a **capability manifest** (network? shell?
+credential paths? writes?), then scan: pipe-to-shell installs,
+reverse shells, credential reads, dynamic eval, download-and-execute,
+prompt-injection prose, possible exfiltration → **FAIL**; network/
+subprocess/obfuscation/unpinned installs → **WARN** with file:line
+evidence. Pin versions; re-vet on update. This skill dogfoods itself:
+vetting it flags its own pattern strings as data for human review —
+never auto-excluded, by design.
 
 ```bash
 python3 .agents/skills/vet-the-skill/scripts/vet_skill.py --path ./downloaded-skill
 python3 .agents/skills/vet-the-skill/scripts/demo.py   # PASS 0 · FAIL 3 · WARN 2
 ```
 
-Docs: [threat catalogue](.agents/skills/vet-the-skill/references/threat-catalogue.md)
+[Threat catalogue](.agents/skills/vet-the-skill/references/threat-catalogue.md)
+
+<a id="s8"></a>
 
 ### 8. `prove-the-numbers`
 
-> *No number ships without its query. If you can't show the saved
-> read-only query, the number is a rumour.*
+> *No number ships without its query.*
 
-- Every printed figure traces to a saved query file + denominator +
-  freshness (`MAX(updated_at)`); the four silent killers checked:
-  join fan-out, denominator drift, NULL invisibility, staleness.
-- **SQL gate:** mutating/multi-statement SQL blocked (literal-aware —
-  `SELECT 'delete me'` passes, `DELETE` doesn't; `SELECT…INTO` blocked).
-- **Reconciler:** source-vs-target row counts, numeric sums, NULL
-  counts, columns — *before* cutover, never after source deletion.
+Every figure traces to a saved, read-only query with stated
+denominator and freshness (`MAX(updated_at)`). The four silent
+killers are checked every time: join fan-out (rowcounts before/after),
+denominator drift (filter set printed beside the percentage), NULL
+invisibility (`COUNT(*)` vs `COUNT(col)`), staleness.
+
+**Gate** blocks mutating/multi-statement SQL before it runs
+(literal-aware: `SELECT 'delete me'` passes, `DELETE` doesn't).
+**Reconciler** compares source vs target — row counts, numeric sums,
+NULL counts, columns — *before* cutover, never after source deletion.
 
 ```bash
 python3 .agents/skills/prove-the-numbers/scripts/prove_numbers.py gate --sql "SELECT status, COUNT(*) FROM orders GROUP BY 1"
@@ -350,56 +503,59 @@ python3 .agents/skills/prove-the-numbers/scripts/prove_numbers.py reconcile --a 
 python3 .agents/skills/prove-the-numbers/scripts/demo.py   # block 3 · allow 0 · match 0 · drift 3
 ```
 
-Docs: [reconciliation checklist](.agents/skills/prove-the-numbers/references/reconciliation-checklist.md)
+[Reconciliation checklist](.agents/skills/prove-the-numbers/references/reconciliation-checklist.md)
+
+<a id="s9"></a>
 
 ### 9. `session-forensics`
 
-> *Questions about a finished session get answered from the trace,
-> not from anyone's memory of it.*
+> *Questions about a finished session get answered from the trace, not from anyone's memory of it.*
 
-- Parses local session JSONL (Claude Code / Codex / OpenCode shapes,
-  format-tolerant): polling/retry loops, repeated reads, error
-  clusters, recorded token totals, done-claims vs trace order.
-- Each finding pairs with its fix (bounded waiter, fresh session with
-  tighter brief, compact-and-handoff, run the check now).
-- Read-only and local; reports quote command strings — redact before
-  sharing. Empty/unparseable transcripts are flagged, never "clean".
+Parses local session JSONL (Claude Code / Codex / OpenCode shapes):
+polling/retry loops (consecutive *and* interleaved repeats), repeated
+reads, error clusters, recorded token totals (split/total deduplicated),
+done-claims vs trace order. Each finding pairs with its fix — bounded
+waiter, fresh session with a tighter brief, compact-and-handoff.
+Read-only and local; empty transcripts are flagged, never "clean".
 
 ```bash
-python3 .agents/skills/session-forensics/scripts/session_forensics.py ~/.claude/projects/<project>/<session>.jsonl
+python3 .agents/skills/session-forensics/scripts/session_forensics.py /path/to/session.jsonl
 python3 .agents/skills/session-forensics/scripts/demo.py   # looping → 2 · healthy → 0
 ```
 
-Docs: [reading the report](.agents/skills/session-forensics/references/reading-the-report.md)
+[Reading the report](.agents/skills/session-forensics/references/reading-the-report.md)
+
+<a id="s10"></a>
 
 ### 10. `memory-quarantine`
 
-> *Standing instructions are code. Baseline them, hash them, treat
-> unreviewed changes as unreviewed code.*
+> *Standing instructions are code. Baseline them, hash them, treat unreviewed changes as unreviewed code.*
 
-- **Provenance tiers:** user-authored (baseline it) → agent-proposed
-  + user-approved (baseline after approval) → repo/web/tool-derived
-  (**never** auto-promoted — show lines, wait) → injection-pattern
-  (quarantine + flag).
-- **Guard:** hash-baseline `CLAUDE.md`/`AGENTS.md`/`MEMORY.md`/hooks/
-  settings with snapshots; `check` exits `0` clean · `2` drift ·
-  `3` suspicious lines in changed files; `restore` rolls back.
-  Init itself scans — baselining an already-poisoned file warns.
+OWASP ASI06 (2026). Hash-baseline your trust surfaces — `CLAUDE.md`,
+`AGENTS.md`, `MEMORY.md`, hooks, settings — with snapshots;
+`check` exits `0` clean · `2` drift · `3` suspicious lines in
+changed files; `restore` rolls back. Init itself scans: baselining
+an already-poisoned file warns (exit 2) instead of canonising it.
+
+**Provenance tiers:** user-authored → baseline · agent-proposed +
+user-approved → baseline after approval · repo/web/tool-derived →
+**never auto-promoted** (show lines, wait) · injection-pattern →
+quarantine + flag.
 
 ```bash
-python3 .agents/skills/memory-quarantine/scripts/memory_guard.py init   --root . --baseline .memory-baseline.json
-python3 .agents/skills/memory-quarantine/scripts/memory_guard.py check  --root . --baseline .memory-baseline.json
-python3 .agents/skills/memory-quarantine/scripts/demo.py   # clean→drift→poison→restore
+python3 .agents/skills/memory-quarantine/scripts/memory_guard.py init  --root . --baseline .memory-baseline.json
+python3 .agents/skills/memory-quarantine/scripts/memory_guard.py check --root . --baseline .memory-baseline.json
+python3 .agents/skills/memory-quarantine/scripts/demo.py   # clean → drift → poison → restore
 ```
 
-Docs: [provenance tiers & playbook](.agents/skills/memory-quarantine/references/provenance-tiers.md)
+[Provenance tiers & playbook](.agents/skills/memory-quarantine/references/provenance-tiers.md)
 
 ---
 
 ## All guards in one task
 
-Individual skills trigger on their own. When several fire at once, a
-summary looks like this — each detector answering its own question:
+Each skill triggers on its own; when several fire together, a summary
+looks like this — every detector answering its own question:
 
 ```text
 Scope:  declared src/cart.ts only · touched src/cart.ts ✓ check_scope.py exit 0
@@ -410,8 +566,8 @@ Net:    +6 −1 (fix mode) · Not checked: full e2e suite, mobile Safari
 ```
 
 Approved exceptions are recorded, never hidden:
-`--acknowledge "pricing v2 spec, ticket #42"` downgrades a violation
-to an *acknowledged* finding that stays on the record.
+`--acknowledge "pricing v2 spec, ticket #42"` downgrades a finding to
+*acknowledged* — visible forever, attributable to a human decision.
 
 ---
 
@@ -423,15 +579,17 @@ This pack is itself guarded, so its claims are checkable:
 python3 scripts/validate_skills.py --run-tests   # spec-gates all 10 skills + runs 134 tests
 ```
 
-- **134 tests**: 126 skill tests + 8 pack-validator tests (stdlib `unittest`, no pytest required)
-- **10 demos**: every skill ships a runnable `scripts/demo.py` (throwaway temp dirs only)
-- **CI** (`.github/workflows/ci.yml`): validator + all suites + all demos on Python 3.10 / 3.11 / 3.12, every push and PR — badge at the top of this README is live
-- **Evals**: each skill carries paired pressure scenarios (`evals/README.md`) describing baseline-vs-guarded behaviour
+- **134 tests** — 126 skill tests + 8 pack-validator tests (stdlib `unittest`; no pytest required)
+- **10 demos** — every skill ships a runnable `scripts/demo.py` (throwaway temp dirs only)
+- **CI** — [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs validator + all suites + all demos on Python 3.10 / 3.11 / 3.12 for every push and PR (badge at top is live)
+- **Evals** — each skill carries paired pressure scenarios (`evals/README.md`) describing baseline-vs-guarded behaviour
 
 Honest limits, pack-wide: detectors are heuristics over diffs, reports,
-and files — they catch documented cheat/failure patterns deterministically
-and flag judgement calls for review. They are not proof systems, and
-each skill's `references/` says plainly what it cannot see.
+and files. They catch documented cheat/failure patterns deterministically
+and route judgement calls to a human/agent with `exit 2`. They are not
+proof systems — each skill's `references/` says plainly what it cannot see,
+and semantic cheats (mocking the unit under test, cherry-picked evidence)
+still need review. That honesty is the point of the pack.
 
 ---
 
@@ -442,47 +600,75 @@ each skill's `references/` says plainly what it cannot see.
   `find -L .agents .opencode .claude ~/.agents ~/.config/opencode -name '<script>'`
   (the `-L` matters for symlink installs).
 - **Exit 2 everywhere?** Exit 2 means *review*, not failure: the guarded
-  area was touched with no violation pattern. Read the findings list —
-  that is the point of exit 2.
-- **False positive?** Every skill documents its limits and an
-  acknowledgement path (`--acknowledge "evidence, ticket"`). Recorded
-  beats hidden; never edit findings away silently.
-- **Skill doesn't trigger?** Paste the 3-line always-on snippet from
-  [`dont-touch-the-tests/references/always-on-snippet.md`](.agents/skills/dont-touch-the-tests/references/always-on-snippet.md)
-  into your project's `AGENTS.md` — and remember agents must be
-  **restarted** after installing skills (they load at startup).
+  area was touched with no violation pattern. Read the findings list.
+- **False positive?** Each skill documents its limits and an
+  acknowledgement path (`--acknowledge "evidence, ticket"`).
+  Recorded beats hidden — never edit findings away silently.
+- **Skill doesn't trigger?** Paste the 3-line always-on snippet
+  ([`references/always-on-snippet.md`](.agents/skills/dont-touch-the-tests/references/always-on-snippet.md))
+  into your project's `AGENTS.md`, and **restart the agent** after any
+  install — skills load at startup.
 - **No git repo / patch in a file?** Detectors accept
   `--diff-file patch.diff` or `--diff-file -` (stdin).
 - **Windows users:** use `python` instead of `python3`; paths with
-  spaces are handled (`core.quotepath=false` is set by every detector).
+  spaces are handled (every detector sets `core.quotepath=false`).
 
 ## FAQ
 
 **Exit 2 — did I cheat?** No. Exit 2 = touched-but-clean, suspicious,
-or acknowledged. Exit 3 is the violation. Read findings either way.
+or acknowledged-approved. Exit 3 is the violation. Read findings either way.
 
 **Do I need all ten?** No — install the one matching your current pain.
 They compose, but each stands alone.
 
-**Prose or detector — which matters?** The detector catches the
-deterministic patterns (weakened assertions, out-of-scope files,
-missing evidence); the prose covers judgement (is this test *really*
-wrong? is this compat layer *really* external?). You need both;
-that's why every skill ships both.
+**Prose or detector — which matters?** Detectors catch deterministic
+patterns (weakened assertions, out-of-scope files, echo-only evidence);
+prose covers judgement (is this test *really* wrong? is this compat
+layer *really* an external contract?). You need both; that's why
+every skill ships both.
 
 **Which agents/models?** Any Agent-Skills-compatible harness
 (OpenCode, Claude Code, Codex, Cursor). Detectors are plain Python
 3.10+ stdlib — no model calls, no network, no API keys, ever.
 
-**Full version history:** [CHANGELOG.md](CHANGELOG.md)
+**Are these skills benchmarked against no-skill baselines?**
+Each skill ships `evals/` pressure scenarios describing expected
+with-skill behaviour, and detectors with unit tests pinning the
+patterns. We do not claim efficacy percentages we haven't measured —
+the evals are there for you to run and judge, same standard the
+skills demand of agents.
+
+## Philosophy
+
+- **Evidence over claims** — every verdict is reproducible by running a command
+- **Prose for judgement, code for checks** — deterministic patterns belong in scripts, intent belongs in reviews
+- **Recorded beats hidden** — approvals, acknowledgements, and Not-checked lines stay visible forever
+- **Smallest honest thing** — ponytail-length rules, stdlib-only tools, zero-install adoption
 
 ## Contributing
 
-New skills follow the template in [CONTRIBUTING.md](CONTRIBUTING.md):
-real evidenced pain, unused niche, detector + demo + tests + evals,
-honest limits. Run `validate_skills.py --run-tests` before your PR.
+New skills follow the standard in [CONTRIBUTING.md](CONTRIBUTING.md):
+evidenced pain, unused niche, detector + demo + tests + evals, honest
+limits. Run `validate_skills.py --run-tests` before your PR.
 
 ## License
 
 MIT — see [LICENSE](LICENSE). Use it, fork it, ship it. Stars
-appreciated, issues with reproductions even more.
+appreciated; issues with reproductions even more.
+
+<a href="https://www.star-history.com/vishweshpenkar06/trust-nothing-skills#history">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=vishweshpenkar06/trust-nothing-skills&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=vishweshpenkar06/trust-nothing-skills&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=vishweshpenkar06/trust-nothing-skills&type=Date" />
+ </picture>
+</a>
+
+<sub>
+<a href="#quickstart-60-seconds">Quickstart</a> ·
+<a href="#the-10-skills">Skills</a> ·
+<a href="#verification--ci">Proof</a> ·
+<a href="./CONTRIBUTING.md">Contributing</a> ·
+<a href="./CHANGELOG.md">Changelog</a> ·
+<a href="https://github.com/vishweshpenkar06/trust-nothing-skills/issues">Issues</a>
+</sub>

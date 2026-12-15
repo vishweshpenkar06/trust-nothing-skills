@@ -28,6 +28,17 @@ follow the skill's `metadata.version`.
   example, verification/CI section, expanded troubleshooting + FAQ
 - Removed stale rows/counts; all 29 relative links verified present
 
+## README rebuilt from top-repo patterns
+
+- Studied ponytail / mattpocock / superpowers / caveman / gstack READMEs
+  live and applied their shared structure: centered hero + tagline,
+  badge row, stat cards with honest sourced numbers, failure-mode
+  story section, before/after comparison, how-it-works loop diagram,
+  per-harness install in collapsibles, per-skill deep dives with real
+  demo output, philosophy, star-history chart
+- All 10 skills now showcased equally (previously only 1–3 had sections);
+  explicit anchor ids per skill; all relative links verified
+
 ## Max polish round — cross-cutting hardening
 
 - All git detectors: `-c core.quotepath=false` — filenames with spaces
