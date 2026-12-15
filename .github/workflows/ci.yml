@@ -26,6 +26,7 @@ jobs:
         run: |
           python tests/test_trust_nothing.py
           python tests/test_hooks.py
+          python tests/test_benchmarks.py
       - name: Run every skill demo end-to-end
         run: |
           for d in .agents/skills/*/; do

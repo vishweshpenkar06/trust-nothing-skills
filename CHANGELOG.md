@@ -4,6 +4,16 @@ All notable changes to `dont-touch-the-tests` (and later skills in this
 pack). Format: [Keep a Changelog](https://keepachangelog.com/). Versions
 follow the skill's `metadata.version`.
 
+## Phase 4 — benchmark harness + honest numbers
+
+- `benchmarks/run_benchmarks.py`: 10 planted violations + 4 clean
+  controls across 7 detectors, plus static trigger audit (10 skills)
+- Results: 10/10 caught, 4/4 controls clean, trigger audit 10/10 —
+  published with full caveats in `docs/HONEST-NUMBERS.md`
+  (detector-level measurement; agent-efficacy design documented,
+  not run by default — no invented percentages)
+- Benchmark wired into CI
+
 ## Phase 3 — hooks auto-wiring
 
 - Claude hooks (`hooks/hooks.json`, wired in plugin.json): SessionStart
